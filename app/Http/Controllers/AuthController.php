@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -192,44 +191,9 @@ class AuthController extends Controller
         }
 
         if (! empty($validated['livestock_items']) && is_array($validated['livestock_items'])) {
-            $grouped = [];
-
-            foreach ($validated['livestock_items'] as $item) {
-                $rawType = trim((string) ($item['type'] ?? ''));
-                $customType = trim((string) ($item['custom_type'] ?? ''));
-                $resolvedType = ($rawType === 'Lainnya' && $customType !== '') ? $customType : $rawType;
-
-                if ($resolvedType === '') {
-                    continue;
-                }
-
-                $count = (int) ($item['count'] ?? 0);
-                $key = strtolower($resolvedType);
-
-                if (isset($grouped[$key])) {
-                    $grouped[$key]['count'] += $count;
-                } else {
-                    $grouped[$key] = [
-                        'type' => $resolvedType,
-                        'count' => $count,
-                    ];
-                }
-            }
-
-            if ($grouped !== []) {
-                $commodities = array_values($grouped);
-                $typeSummary = Str::limit(
-                    implode(', ', array_column($commodities, 'type')),
-                    250,
-                    '...'
-                );
-                $totalCount = array_sum(array_column($commodities, 'count'));
-
-                return [
-                    'livestock_type' => $typeSummary,
-                    'livestock_count' => $totalCount,
-                    'livestock_commodities' => $commodities,
-                ];
+            $normalized = User::normalizeLivestockCommodities($validated['livestock_items']);
+            if ($normalized['livestock_commodities'] !== null) {
+                return $normalized;
             }
         }
 

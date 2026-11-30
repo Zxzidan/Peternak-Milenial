@@ -42,7 +42,7 @@ class DashboardController extends Controller
 
         $userRole = $user?->role ?? 'umum';
 
-        $publicData = Cache::remember('dashboard_public_metrics_v1', 60, function () {
+        $publicMetrics = Cache::remember('dashboard_public_metrics_v2', 60, function () {
             $totalUserCount = User::where('is_active', true)->count();
             $commodityCount = Commodity::count();
             $activeEmergencyCount = EmergencyReport::whereIn('status', ['received', 'verified', 'in_progress'])->count();
@@ -61,26 +61,6 @@ class DashboardController extends Controller
                 'healthReportsResolved' => AnimalHealthReport::where('status', 'selesai')->count(),
             ];
 
-            $sentras = ProductionCenter::with(['region', 'commodity'])->get();
-            $latestPrices = CommodityPrice::with(['commodity', 'region'])
-                ->latest('recorded_date')
-                ->take(5)
-                ->get();
-            $activeReports = EmergencyReport::with(['reporter', 'region'])
-                ->whereIn('status', ['received', 'verified', 'in_progress'])
-                ->latest()
-                ->take(2)
-                ->get();
-            $upcomingEvents = CalendarEvent::where('event_date', '>=', now()->toDateString())
-                ->orderBy('event_date')
-                ->take(3)
-                ->get();
-            $buyerFeaturedProducts = Product::with(['category', 'region', 'seller'])
-                ->where('status', 'active')
-                ->where('is_verified', true)
-                ->latest()
-                ->take(6)
-                ->get();
             $exhibitionsCount = Exhibition::count();
 
             return compact(
@@ -90,16 +70,11 @@ class DashboardController extends Controller
                 'openTrainingCount',
                 'activeProductCount',
                 'adminMetrics',
-                'sentras',
-                'latestPrices',
-                'activeReports',
-                'upcomingEvents',
-                'buyerFeaturedProducts',
                 'exhibitionsCount'
             );
         });
 
-        $totalUserCount = $publicData['totalUserCount'];
+        $totalUserCount = $publicMetrics['totalUserCount'];
         $displayUserCount = number_format($totalUserCount, 0, ',', '.');
         $displayPeternakCount = $displayUserCount;
 
@@ -108,11 +83,11 @@ class DashboardController extends Controller
         $displayDailyProduction = number_format($jatimStats['summary']['daily_total_production_ton'] ?? 8348, 0, ',', '.');
         $totalLivestockPopulation = $jatimStats['summary']['total_livestock_population'];
 
-        $commodityCount = $publicData['commodityCount'];
-        $activeEmergencyCount = $publicData['activeEmergencyCount'];
-        $openTrainingCount = $publicData['openTrainingCount'];
-        $activeProductCount = $publicData['activeProductCount'];
-        $adminMetrics = $publicData['adminMetrics'];
+        $commodityCount = $publicMetrics['commodityCount'];
+        $activeEmergencyCount = $publicMetrics['activeEmergencyCount'];
+        $openTrainingCount = $publicMetrics['openTrainingCount'];
+        $activeProductCount = $publicMetrics['activeProductCount'];
+        $adminMetrics = $publicMetrics['adminMetrics'];
 
         $peternakMetrics = [
             'myLivestockCount' => $user ? Livestock::where('user_id', $user->id)->count() : 0,
@@ -131,15 +106,30 @@ class DashboardController extends Controller
         $umumMetrics = [
             'availableProductsCount' => $activeProductCount,
             'myOrdersCount' => $user ? Order::where('buyer_id', $user->id)->count() : 0,
-            'exhibitionsCount' => $publicData['exhibitionsCount'],
+            'exhibitionsCount' => $publicMetrics['exhibitionsCount'],
             'commoditiesCount' => $commodityCount,
         ];
 
-        $sentras = $publicData['sentras'];
-        $latestPrices = $publicData['latestPrices'];
-        $activeReports = $publicData['activeReports'];
-        $upcomingEvents = $publicData['upcomingEvents'];
-        $buyerFeaturedProducts = $publicData['buyerFeaturedProducts'];
+        $sentras = ProductionCenter::with(['region', 'commodity'])->get();
+        $latestPrices = CommodityPrice::with(['commodity', 'region'])
+            ->latest('recorded_date')
+            ->take(5)
+            ->get();
+        $activeReports = EmergencyReport::with(['reporter', 'region'])
+            ->whereIn('status', ['received', 'verified', 'in_progress'])
+            ->latest()
+            ->take(2)
+            ->get();
+        $upcomingEvents = CalendarEvent::where('event_date', '>=', now()->toDateString())
+            ->orderBy('event_date')
+            ->take(3)
+            ->get();
+        $buyerFeaturedProducts = Product::with(['category', 'region', 'seller'])
+            ->where('status', 'active')
+            ->where('is_verified', true)
+            ->latest()
+            ->take(6)
+            ->get();
 
         $chartPopulasi = $jatimStats['populasi'];
         $chartProduksi = $jatimStats['produksi'];

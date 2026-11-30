@@ -1243,7 +1243,7 @@
                                         rows="2"
                                         placeholder="Jalan, No. Rumah, RT/RW, Desa, Kecamatan, Kabupaten/Kota"
                                         class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-2.5 text-xs text-gray-900 dark:text-white leading-relaxed focus:ring-primary-500 focus:border-primary-500"
-                                    >{{ auth()->user() && auth()->user()->desa ? auth()->user()->desa . ', Kec. ' . auth()->user()->kecamatan . ', ' . auth()->user()->kabupaten : '' }}</textarea>
+                                    >{{ auth()->user()?->alamat ?: (auth()->user() && auth()->user()->desa ? auth()->user()->desa . ', Kec. ' . auth()->user()->kecamatan . ', ' . auth()->user()->kabupaten : '') }}</textarea>
                                 </div>
 
                                 <!-- Metode Pembayaran -->

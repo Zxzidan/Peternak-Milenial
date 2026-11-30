@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExhibitionController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VeterinarianDashboardController;
@@ -21,6 +22,13 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// 0.1 Pengaturan Profil Akun (Edit Profil & Ubah Kata Sandi)
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+});
 
 // 1. Landing Page Utama, Overview Fitur & FAQ (Public Portal Peternak Milenial Jatim)
 Route::get('/', [LandingController::class, 'index'])->name('landing');
