@@ -31,6 +31,7 @@ class User extends Authenticatable
         'alamat',
         'livestock_type',
         'livestock_count',
+        'livestock_commodities',
         'ktp_path',
         'role',
         'is_active',
@@ -58,6 +59,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'birth_date' => 'date',
             'livestock_count' => 'integer',
+            'livestock_commodities' => 'array',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];

@@ -139,6 +139,28 @@
                     </p>
 
                     <!-- Flash Notifications -->
+                    @if (session('error'))
+                        <div
+                            class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                            <span class="font-medium">{{ session('error') }}</span>
+                        </div>
+                    @elseif (request('intent') === 'beli')
+                        <div
+                            class="mb-5 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                            </svg>
+                            <span class="font-medium">Silakan masuk terlebih dahulu menggunakan akun <strong>Warga / Pembeli</strong> untuk melanjutkan pembelian produk di Marketplace.</span>
+                        </div>
+                    @endif
+
                     @if (session('success'))
                         <div
                             class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2.5">
@@ -183,77 +205,53 @@
                                 <span class="text-[10px] text-slate-400 font-medium">Database Siap Demo</span>
                             </div>
 
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 gap-2.5">
                                 <!-- 1. Admin Dinas -->
                                 <button type="button"
-                                    onclick="fillDemoAccount('admin@disnak.jatimprov.go.id', 'password', 'Admin Dinas — Dr. Ir. Indyah Aryani, MM', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition shadow-2xs cursor-pointer group">
+                                    onclick="fillDemoAccount('admin@disnak.jatimprov.go.id', 'password', 'Admin — Dr. Ir. Indyah Aryani, MM', this)"
+                                    class="demo-card text-left p-2.5 sm:p-3 rounded-xl border border-slate-200/90 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition shadow-2xs cursor-pointer group">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded-md">👑 Admin</span>
+                                        <span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded-md">Admin</span>
                                         <span class="text-[10px] text-slate-400 group-hover:text-blue-600 transition font-mono">1-Klik</span>
                                     </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">Dr. Ir. Indyah</div>
-                                    <div class="text-[10px] text-slate-500 truncate">admin@disnak...</div>
+                                    <div class="font-bold text-slate-900 text-xs mt-1.5 truncate">Dr. Ir. Indyah</div>
+                                    <div class="text-[10px] text-slate-500 truncate">Dinas Peternakan Jatim</div>
                                 </button>
 
-                                <!-- 2. Peternak Randy Zidan -->
+                                <!-- 2. Peternak -->
                                 <button type="button"
-                                    onclick="fillDemoAccount('dandiazaidanekerja35@gmail.com', 'password', 'Peternak Bebek Nganjuk — Randy Zidan', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition shadow-2xs cursor-pointer group">
+                                    onclick="fillDemoAccount('dandiazaidanekerja35@gmail.com', 'password', 'Peternak — Randy Zidan', this)"
+                                    class="demo-card text-left p-2.5 sm:p-3 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition shadow-2xs cursor-pointer group">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-md">🦆 Peternak</span>
+                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-md">Peternak</span>
                                         <span class="text-[10px] text-slate-400 group-hover:text-emerald-600 transition font-mono">1-Klik</span>
                                     </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">Randy Zidan</div>
+                                    <div class="font-bold text-slate-900 text-xs mt-1.5 truncate">Randy Zidan</div>
                                     <div class="text-[10px] text-slate-500 truncate">Itik Nganjuk</div>
                                 </button>
 
-                                <!-- 3. Peternak Slamet Rahardjo -->
+                                <!-- 3. Dokter Hewan -->
                                 <button type="button"
-                                    onclick="fillDemoAccount('slamet@peternak.com', 'password', 'Peternak Sapi Pasuruan — Slamet Rahardjo', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition shadow-2xs cursor-pointer group">
+                                    onclick="fillDemoAccount('nurcahyo@disnak.jatimprov.go.id', 'password', 'Dokter — drh. Nur Cahyo, M.Vet', this)"
+                                    class="demo-card text-left p-2.5 sm:p-3 rounded-xl border border-slate-200/90 bg-white hover:border-purple-400 hover:bg-purple-50/40 transition shadow-2xs cursor-pointer group">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-md">🐄 Peternak</span>
-                                        <span class="text-[10px] text-slate-400 group-hover:text-emerald-600 transition font-mono">1-Klik</span>
-                                    </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">Slamet R.</div>
-                                    <div class="text-[10px] text-slate-500 truncate">Sapi Pasuruan</div>
-                                </button>
-
-                                <!-- 4. Dokter Hewan drh. Nur Cahyo -->
-                                <button type="button"
-                                    onclick="fillDemoAccount('nurcahyo@disnak.jatimprov.go.id', 'password', 'Dokter Hewan — drh. Nur Cahyo, M.Vet', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-purple-400 hover:bg-purple-50/40 transition shadow-2xs cursor-pointer group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-100 px-1.5 py-0.5 rounded-md">🩺 Dokter</span>
+                                        <span class="text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-100 px-1.5 py-0.5 rounded-md">Dokter</span>
                                         <span class="text-[10px] text-slate-400 group-hover:text-purple-600 transition font-mono">1-Klik</span>
                                     </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">drh. Nur Cahyo</div>
-                                    <div class="text-[10px] text-slate-500 truncate">Spesialis Unggas</div>
+                                    <div class="font-bold text-slate-900 text-xs mt-1.5 truncate">drh. Nur Cahyo</div>
+                                    <div class="text-[10px] text-slate-500 truncate">Dokter Puskeswan</div>
                                 </button>
 
-                                <!-- 5. Dokter Hewan drh. Ratna Kusuma -->
+                                <!-- 4. Masyarakat -->
                                 <button type="button"
-                                    onclick="fillDemoAccount('ratnak@disnak.jatimprov.go.id', 'password', 'Dokter Hewan — drh. Ratna Kusuma', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-purple-400 hover:bg-purple-50/40 transition shadow-2xs cursor-pointer group">
+                                    onclick="fillDemoAccount('budi@gmail.com', 'password', 'Masyarakat — Budi Santoso', this)"
+                                    class="demo-card text-left p-2.5 sm:p-3 rounded-xl border border-slate-200/90 bg-white hover:border-amber-400 hover:bg-amber-50/40 transition shadow-2xs cursor-pointer group">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-100 px-1.5 py-0.5 rounded-md">🩺 Dokter</span>
-                                        <span class="text-[10px] text-slate-400 group-hover:text-purple-600 transition font-mono">1-Klik</span>
-                                    </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">drh. Ratna K.</div>
-                                    <div class="text-[10px] text-slate-500 truncate">Spesialis Sapi</div>
-                                </button>
-
-                                <!-- 6. Warga / Pembeli Budi Santoso -->
-                                <button type="button"
-                                    onclick="fillDemoAccount('budi@gmail.com', 'password', 'Masyarakat Umum / Pembeli — Budi Santoso', this)"
-                                    class="demo-card text-left p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-amber-400 hover:bg-amber-50/40 transition shadow-2xs cursor-pointer group">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">🛒 Warga</span>
+                                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">Masyarakat</span>
                                         <span class="text-[10px] text-slate-400 group-hover:text-amber-600 transition font-mono">1-Klik</span>
                                     </div>
-                                    <div class="font-bold text-slate-900 text-xs mt-1 truncate">Budi Santoso</div>
-                                    <div class="text-[10px] text-slate-500 truncate">Konsumen Sby</div>
+                                    <div class="font-bold text-slate-900 text-xs mt-1.5 truncate">Budi Santoso</div>
+                                    <div class="text-[10px] text-slate-500 truncate">Konsumen Surabaya</div>
                                 </button>
                             </div>
 

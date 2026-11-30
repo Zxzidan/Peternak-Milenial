@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -91,8 +92,12 @@ class AuthController extends Controller
             'desa' => ['nullable', 'string', 'max:255'],
             'alamat' => ['nullable', 'string', 'max:1000'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
-            'livestock_type' => ['nullable', 'string', 'max:100'],
-            'livestock_count' => ['nullable', 'numeric', 'min:0'],
+            'livestock_type' => ['exclude_if:role,umum', 'nullable', 'string', 'max:100'],
+            'livestock_count' => ['exclude_if:role,umum', 'nullable', 'numeric', 'min:0'],
+            'livestock_items' => ['exclude_if:role,umum', 'nullable', 'array', 'min:1'],
+            'livestock_items.*.type' => ['exclude_if:role,umum', 'required_with:livestock_items', 'string', 'max:100'],
+            'livestock_items.*.custom_type' => ['exclude_if:role,umum', 'nullable', 'string', 'max:100'],
+            'livestock_items.*.count' => ['exclude_if:role,umum', 'required_with:livestock_items', 'integer', 'min:0'],
             'ktp_file' => ['nullable', 'file', 'mimes:jpeg,png,jpg', 'max:10240'],
             'role' => ['nullable', 'in:peternak,umum'],
             'terms' => ['nullable'],
@@ -104,11 +109,19 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal terdiri dari 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'livestock_items.array' => 'Format daftar jenis ternak tidak valid.',
+            'livestock_items.*.type.required_with' => 'Jenis ternak pada setiap baris wajib dipilih.',
+            'livestock_items.*.type.max' => 'Nama jenis ternak maksimal 100 karakter.',
+            'livestock_items.*.custom_type.max' => 'Nama jenis ternak lainnya maksimal 100 karakter.',
+            'livestock_items.*.count.required_with' => 'Jumlah ternak pada setiap jenis wajib diisi.',
+            'livestock_items.*.count.integer' => 'Jumlah ternak harus berupa angka bulat.',
+            'livestock_items.*.count.min' => 'Jumlah ternak tidak boleh kurang dari 0.',
             'ktp_file.max' => 'Ukuran berkas KTP maksimal 10 MB.',
             'ktp_file.mimes' => 'Format berkas KTP harus jpeg, png, atau jpg.',
         ]);
 
         $role = $validated['role'] ?? 'peternak';
+        $livestockData = $this->normalizeLivestockData($validated, $role);
 
         $ktpPath = null;
         if ($request->hasFile('ktp_file')) {
@@ -125,8 +138,9 @@ class AuthController extends Controller
             'kecamatan' => $validated['kecamatan'] ?? null,
             'desa' => $validated['desa'] ?? null,
             'alamat' => $validated['alamat'] ?? null,
-            'livestock_type' => $validated['livestock_type'] ?? null,
-            'livestock_count' => isset($validated['livestock_count']) ? (int) $validated['livestock_count'] : null,
+            'livestock_type' => $livestockData['livestock_type'],
+            'livestock_count' => $livestockData['livestock_count'],
+            'livestock_commodities' => $livestockData['livestock_commodities'],
             'ktp_path' => $ktpPath,
             'role' => $role,
             'is_active' => true,
@@ -155,5 +169,90 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->with('success', 'Anda telah berhasil keluar dari sistem.');
+    }
+
+    /**
+     * Normalize single or multi-row livestock registration input for persistence.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array{
+     *     livestock_type: ?string,
+     *     livestock_count: ?int,
+     *     livestock_commodities: ?array<int, array{type: string, count: int}>
+     * }
+     */
+    private function normalizeLivestockData(array $validated, string $role): array
+    {
+        if ($role === 'umum') {
+            return [
+                'livestock_type' => null,
+                'livestock_count' => null,
+                'livestock_commodities' => null,
+            ];
+        }
+
+        if (! empty($validated['livestock_items']) && is_array($validated['livestock_items'])) {
+            $grouped = [];
+
+            foreach ($validated['livestock_items'] as $item) {
+                $rawType = trim((string) ($item['type'] ?? ''));
+                $customType = trim((string) ($item['custom_type'] ?? ''));
+                $resolvedType = ($rawType === 'Lainnya' && $customType !== '') ? $customType : $rawType;
+
+                if ($resolvedType === '') {
+                    continue;
+                }
+
+                $count = (int) ($item['count'] ?? 0);
+                $key = strtolower($resolvedType);
+
+                if (isset($grouped[$key])) {
+                    $grouped[$key]['count'] += $count;
+                } else {
+                    $grouped[$key] = [
+                        'type' => $resolvedType,
+                        'count' => $count,
+                    ];
+                }
+            }
+
+            if ($grouped !== []) {
+                $commodities = array_values($grouped);
+                $typeSummary = Str::limit(
+                    implode(', ', array_column($commodities, 'type')),
+                    250,
+                    '...'
+                );
+                $totalCount = array_sum(array_column($commodities, 'count'));
+
+                return [
+                    'livestock_type' => $typeSummary,
+                    'livestock_count' => $totalCount,
+                    'livestock_commodities' => $commodities,
+                ];
+            }
+        }
+
+        $legacyType = isset($validated['livestock_type']) ? trim((string) $validated['livestock_type']) : null;
+        $legacyCount = isset($validated['livestock_count']) ? (int) $validated['livestock_count'] : null;
+
+        if ($legacyType !== null && $legacyType !== '') {
+            return [
+                'livestock_type' => $legacyType,
+                'livestock_count' => $legacyCount,
+                'livestock_commodities' => [
+                    [
+                        'type' => $legacyType,
+                        'count' => $legacyCount ?? 0,
+                    ],
+                ],
+            ];
+        }
+
+        return [
+            'livestock_type' => null,
+            'livestock_count' => $legacyCount,
+            'livestock_commodities' => null,
+        ];
     }
 }

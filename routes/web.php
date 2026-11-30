@@ -22,8 +22,12 @@ Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('regi
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// 1. Landing Page Utama & FAQ (Public Portal Peternak Milenial Jatim)
+// 1. Landing Page Utama, Overview Fitur & FAQ (Public Portal Peternak Milenial Jatim)
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/overview/marketplace', [LandingController::class, 'marketplaceOverview'])->name('overview.marketplace');
+Route::get('/overview/marketplace/{product}', [LandingController::class, 'marketplaceProductDetail'])->name('overview.marketplace.show');
+Route::get('/overview/lms', [LandingController::class, 'lmsOverview'])->name('overview.lms');
+Route::get('/overview/layanan', [LandingController::class, 'layananOverview'])->name('overview.layanan');
 Route::get('/faq', [LandingController::class, 'faq'])->name('faq');
 
 // 2. Global Search
@@ -83,10 +87,13 @@ Route::middleware(['role:admin,peternak'])->group(function () {
     Route::match(['put', 'patch'], '/marketplace/products/{product}', [MarketplaceController::class, 'updateProduct'])->name('marketplace.products.update');
     Route::delete('/marketplace/products/{product}', [MarketplaceController::class, 'destroyProduct'])->name('marketplace.products.destroy');
 
-    // Verifikasi Produk oleh Admin
+    // Verifikasi & Penolakan Produk oleh Admin
     Route::patch('/marketplace/products/{product}/verify', [MarketplaceController::class, 'verifyProduct'])
         ->middleware('role:admin')
         ->name('marketplace.products.verify');
+    Route::patch('/marketplace/products/{product}/reject', [MarketplaceController::class, 'rejectProduct'])
+        ->middleware('role:admin')
+        ->name('marketplace.products.reject');
 });
 
 // 7. Harga Komoditas & Sentra Produksi

@@ -26,7 +26,7 @@ class MarketplaceController extends Controller
         $regions = Region::orderBy('name')->get();
         $currentUser = auth()->user();
 
-        $query = Product::with(['category', 'region', 'seller'])
+        $query = Product::with(['category', 'region', 'seller.peternakProfile', 'orderItems.order.buyer'])
             ->where('status', 'active');
 
         // Only Admin can see unverified products in public catalog.
@@ -69,20 +69,32 @@ class MarketplaceController extends Controller
         $products = $query->get();
 
         $totalAllProducts = Product::count();
-        $unverifiedCount = Product::where('is_verified', false)->count();
+        $unverifiedCount = Product::where('is_verified', false)
+            ->where(function ($q): void {
+                $q->whereNull('verification_status')
+                    ->orWhere('verification_status', 'pending');
+            })
+            ->count();
         $verifiedCount = Product::where('is_verified', true)->count();
+        $rejectedCount = Product::where('verification_status', 'rejected')->count();
 
         // Orders list & My Products:
         // Admin is strictly focused on product verification, so shopping orders are not loaded for Admin.
         if ($currentUser && $currentUser->isAdmin()) {
             $orders = collect();
 
-            $adminProductsQuery = Product::with(['category', 'region', 'seller'])->latest();
+            $adminProductsQuery = Product::with(['category', 'region', 'seller.peternakProfile', 'orderItems.order.buyer'])->latest();
 
             if ($request->verifikasi === 'pending') {
-                $adminProductsQuery->where('is_verified', false);
+                $adminProductsQuery->where('is_verified', false)
+                    ->where(function ($q): void {
+                        $q->whereNull('verification_status')
+                            ->orWhere('verification_status', 'pending');
+                    });
             } elseif ($request->verifikasi === 'verified') {
                 $adminProductsQuery->where('is_verified', true);
+            } elseif ($request->verifikasi === 'rejected') {
+                $adminProductsQuery->where('verification_status', 'rejected');
             }
 
             if ($request->filled('q')) {
@@ -129,6 +141,7 @@ class MarketplaceController extends Controller
             'totalAllProducts' => $totalAllProducts,
             'unverifiedCount' => $unverifiedCount,
             'verifiedCount' => $verifiedCount,
+            'rejectedCount' => $rejectedCount,
             'selectedCategory' => $request->kategori,
             'selectedRegion' => $request->wilayah,
             'selectedSort' => $request->sort,
@@ -282,6 +295,8 @@ class MarketplaceController extends Controller
             'unit' => $validated['unit'],
             'image_path' => $imagePath,
             'is_verified' => $isVerified,
+            'verification_status' => 'pending',
+            'rejection_reason' => null,
             'status' => 'active',
         ]);
 
@@ -337,9 +352,19 @@ class MarketplaceController extends Controller
             $updateData['image_path'] = $request->file('image')->store('products', 'public');
         }
 
+        $wasRejected = $product->isRejected();
+        if (! $currentUser->isAdmin() && $wasRejected) {
+            $updateData['is_verified'] = false;
+            $updateData['verification_status'] = 'pending';
+            $updateData['rejection_reason'] = null;
+            $updateData['status'] = 'active';
+        }
+
         $product->update($updateData);
 
-        $msg = "Produk '{$product->name}' berhasil diperbarui!";
+        $msg = (! $currentUser->isAdmin() && $wasRejected)
+            ? "Produk '{$product->name}' berhasil diperbarui dan diajukan ulang untuk verifikasi Admin Dinas!"
+            : "Produk '{$product->name}' berhasil diperbarui!";
 
         if ($request->has('tab')) {
             return redirect()->to(route('marketplace', ['tab' => $request->tab]))->with('success', $msg);
@@ -359,6 +384,9 @@ class MarketplaceController extends Controller
 
         $product->update([
             'is_verified' => true,
+            'verification_status' => 'verified',
+            'rejection_reason' => null,
+            'status' => 'active',
         ]);
 
         if ($request->has('tab')) {
@@ -368,6 +396,40 @@ class MarketplaceController extends Controller
 
         return redirect()->route('marketplace')
             ->with('success', "Produk '{$product->name}' berhasil diverifikasi dan mendapatkan lencana tervalidasi Dinas!");
+    }
+
+    /**
+     * Reject a product with an explicit reason for the peternak (Admin only).
+     */
+    public function rejectProduct(Request $request, Product $product): RedirectResponse
+    {
+        if (auth()->check() && ! auth()->user()->isAdmin()) {
+            abort(403, 'Hanya Admin Dinas yang berwenang menolak verifikasi produk peternak.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan produk wajib diisi agar peternak mengetahui bagian yang harus diperbaiki.',
+            'rejection_reason.min' => 'Alasan penolakan minimal terdiri dari 5 karakter.',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
+        ]);
+
+        $product->update([
+            'is_verified' => false,
+            'verification_status' => 'rejected',
+            'rejection_reason' => trim($validated['rejection_reason']),
+            'status' => 'inactive',
+        ]);
+
+        $msg = "Produk '{$product->name}' ditolak. Alasan penolakan telah dicatat untuk peternak.";
+
+        if ($request->has('tab')) {
+            return redirect()->to(route('marketplace', ['tab' => $request->tab]))
+                ->with('success', $msg);
+        }
+
+        return redirect()->route('marketplace')->with('success', $msg);
     }
 
     /**

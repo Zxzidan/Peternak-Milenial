@@ -197,7 +197,7 @@
                         $oldRole = old('role', request('role', 'peternak'));
                         if ($errors->has('password') || $errors->has('password_confirmation') || $errors->has('ktp_file')) {
                             $initialStepIndex = ($oldRole === 'umum') ? 2 : 3;
-                        } elseif ($errors->has('livestock_type') || $errors->has('livestock_count')) {
+                        } elseif ($errors->has('livestock_type') || $errors->has('livestock_count') || $errors->has('livestock_items') || $errors->has('livestock_items.*')) {
                             $initialStepIndex = 2;
                         } elseif ($errors->has('kabupaten') || $errors->has('kecamatan') || $errors->has('desa') || $errors->has('alamat')) {
                             $initialStepIndex = 1;
@@ -529,93 +529,154 @@
                     <!-- STEP PANE 3: Profil Usaha Peternakan -->
                     <div id="step-pane-3" class="step-pane hidden space-y-4 sm:space-y-5">
                         <!-- SECTION 3: Profil Usaha Peternakan -->
-                        <div id="section-livestock" class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 sm:p-6 space-y-4 sm:space-y-5 shadow-2xs">
-                            <div class="flex items-center gap-3 pb-3.5 sm:pb-4 border-b border-slate-200/80">
-                                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 11l1 6l3 1l2-3h4l2 3l3-1l1-6" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a3 3 0 013-3h4a3 3 0 013 3v3" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 16h4" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h.01M15 13h.01" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 10h2a2 2 0 002-2V7" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 10H5a2 2 0 01-2-2V7" />
-                                    </svg>
+                        @php
+                            $livestockOptions = [
+                                'Sapi Potong',
+                                'Sapi Perah',
+                                'Ayam Broiler (Pedaging)',
+                                'Ayam Layer (Petelur)',
+                                'Kambing / Domba',
+                                'Bebek / Itik',
+                                'Burung Puyuh',
+                                'Kelinci',
+                                'Lainnya',
+                            ];
+
+                            $oldLivestockItems = old('livestock_items');
+                            if (! is_array($oldLivestockItems) || count($oldLivestockItems) === 0) {
+                                $legacyType = old('livestock_type', '');
+                                $legacyCount = old('livestock_count', '');
+                                $oldLivestockItems = [[
+                                    'type' => $legacyType,
+                                    'custom_type' => '',
+                                    'count' => $legacyCount,
+                                ]];
+                            } else {
+                                $oldLivestockItems = array_values($oldLivestockItems);
+                            }
+                        @endphp
+                        <div id="section-livestock" class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xs">
+                            <div class="flex items-start sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11l1 6l3 1l2-3h4l2 3l3-1l1-6" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a3 3 0 013-3h4a3 3 0 013 3v3" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 16h4" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h.01M15 13h.01" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 10h2a2 2 0 002-2V7" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10H5a2 2 0 01-2-2V7" />
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Profil Usaha Peternakan</h2>
+                                        <p class="text-xs sm:text-sm text-slate-500 leading-snug mt-0.5">Komoditas ternak yang Anda budidayakan</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-normal">Profil Usaha Peternakan</h2>
-                                    <p class="text-xs sm:text-sm text-slate-500 leading-normal mt-0.5">Komoditas ternak yang sedang Anda budidayakan</p>
-                                </div>
+                                <span id="livestock-summary-badge" class="shrink-0 whitespace-nowrap inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100/90 text-amber-800 border border-amber-200/80">
+                                    1 Jenis &bull; 0 Ekor
+                                </span>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-1">
-                                <!-- Jenis Ternak -->
-                                <div>
-                                    <label for="livestock_type" class="block mb-2 text-xs sm:text-sm font-semibold text-slate-700">
-                                        Jenis Ternak<span class="text-red-500 font-bold ml-0.5">*</span>
-                                    </label>
+                            <div id="livestock-rows-container" class="space-y-2.5">
+                                @foreach ($oldLivestockItems as $idx => $item)
                                     @php
-                                        $livestockOptions = [
-                                            'Sapi Potong',
-                                            'Sapi Perah',
-                                            'Ayam Broiler (Pedaging)',
-                                            'Ayam Layer (Petelur)',
-                                            'Kambing / Domba',
-                                            'Bebek / Itik',
-                                            'Burung Puyuh',
-                                            'Kelinci',
-                                            'Lainnya',
-                                        ];
+                                        $selectedType = (string) ($item['type'] ?? '');
+                                        $customType = (string) ($item['custom_type'] ?? '');
+                                        $itemCount = $item['count'] ?? '';
+                                        $isOther = ($selectedType === 'Lainnya');
                                     @endphp
-                                    <div class="relative">
-                                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 11l1 6l3 1l2-3h4l2 3l3-1l1-6" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a3 3 0 013-3h4a3 3 0 013 3v3" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 16h4" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h.01M15 13h.01" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 10h2a2 2 0 002-2V7" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 10H5a2 2 0 01-2-2V7" />
-                                            </svg>
+                                    <div class="livestock-row bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 space-y-2.5 shadow-2xs transition">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="livestock-row-label inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                                                Komoditas #{{ $loop->iteration }}
+                                            </span>
+                                            <button type="button" onclick="removeLivestockRow(this)"
+                                                class="btn-remove-livestock {{ count($oldLivestockItems) <= 1 ? 'hidden' : 'inline-flex' }} items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                                </svg>
+                                                <span>Hapus</span>
+                                            </button>
                                         </div>
-                                        <select name="livestock_type" id="livestock_type" required
-                                            class="appearance-none bg-white border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 block w-full pl-10 pr-9 py-2.5 sm:py-3 shadow-2xs transition cursor-pointer">
-                                            <option value="" disabled {{ old('livestock_type') ? '' : 'selected' }}>Pilih Jenis Ternak...</option>
-                                            @foreach ($livestockOptions as $opt)
-                                                <option value="{{ $opt }}" {{ old('livestock_type') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
-                                            @endforeach
-                                        </select>
-                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <!-- Jumlah Ternak -->
-                                <div>
-                                    <label for="livestock_count" class="block mb-2 text-xs sm:text-sm font-semibold text-slate-700">
-                                        Jumlah Ternak<span class="text-red-500 font-bold ml-0.5">*</span>
-                                    </label>
-                                    <div class="relative">
-                                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-6-19.5l-3.9 19.5" />
-                                            </svg>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                            <!-- Jenis Ternak -->
+                                            <div>
+                                                <label for="livestock_type_{{ $idx }}" class="livestock-type-label block mb-1.5 text-xs sm:text-sm font-semibold text-slate-700">
+                                                    Jenis Ternak<span class="text-red-500 font-bold ml-0.5">*</span>
+                                                </label>
+                                                <div class="relative">
+                                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11l1 6l3 1l2-3h4l2 3l3-1l1-6" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a3 3 0 013-3h4a3 3 0 013 3v3" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 16h4" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h.01M15 13h.01" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 10h2a2 2 0 002-2V7" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10H5a2 2 0 01-2-2V7" />
+                                                        </svg>
+                                                    </div>
+                                                    <select name="livestock_items[{{ $idx }}][type]" id="livestock_type_{{ $idx }}" onchange="handleLivestockTypeChange(this)" required
+                                                        class="livestock-type-select appearance-none bg-slate-50/70 border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 focus:bg-white block w-full pl-10 pr-9 py-2.5 shadow-2xs transition cursor-pointer">
+                                                        <option value="" disabled {{ $selectedType !== '' ? '' : 'selected' }}>Pilih Jenis Ternak...</option>
+                                                        @foreach ($livestockOptions as $opt)
+                                                            <option value="{{ $opt }}" {{ $selectedType === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <div class="livestock-custom-wrap mt-2 {{ $isOther ? '' : 'hidden' }}">
+                                                    <input type="text" name="livestock_items[{{ $idx }}][custom_type]" id="livestock_custom_type_{{ $idx }}" value="{{ $customType }}"
+                                                        placeholder="Sebutkan jenis ternak (mis. Kuda, Entok)..."
+                                                        class="livestock-custom-input bg-slate-50/70 border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 focus:bg-white block w-full px-3.5 py-2.5 placeholder-slate-400 shadow-2xs transition">
+                                                </div>
+                                            </div>
+
+                                            <!-- Jumlah Ternak -->
+                                            <div>
+                                                <label for="livestock_count_{{ $idx }}" class="livestock-count-label block mb-1.5 text-xs sm:text-sm font-semibold text-slate-700">
+                                                    Jumlah Ternak<span class="text-red-500 font-bold ml-0.5">*</span>
+                                                </label>
+                                                <div class="relative">
+                                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-6-19.5l-3.9 19.5" />
+                                                        </svg>
+                                                    </div>
+                                                    <input type="number" min="1" name="livestock_items[{{ $idx }}][count]" id="livestock_count_{{ $idx }}" value="{{ $itemCount }}" oninput="updateLivestockSummary()" required
+                                                        placeholder="Jumlah Ternak (ekor)"
+                                                        class="livestock-count-input bg-slate-50/70 border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 focus:bg-white block w-full pl-10 pr-14 py-2.5 placeholder-slate-400 shadow-2xs transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                                    <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 pointer-events-none">
+                                                        Ekor
+                                                    </span>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <input type="number" min="0" name="livestock_count" id="livestock_count" value="{{ old('livestock_count') }}" required
-                                            placeholder="Jumlah Ternak (ekor)"
-                                            class="bg-white border border-slate-300 text-slate-900 text-xs sm:text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 block w-full pl-10 pr-14 py-2.5 sm:py-3 placeholder-slate-400 shadow-2xs transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                                        <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 pointer-events-none">
-                                            Ekor
-                                        </span>
                                     </div>
-                                </div>
+                                @endforeach
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <button type="button" id="btn-add-livestock" onclick="addLivestockRow()"
+                                    class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 hover:border-blue-500 text-blue-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                    </svg>
+                                    <span>Tambah Jenis Ternak Lainnya</span>
+                                </button>
+                                <p class="text-[11px] sm:text-xs text-slate-500 text-center">
+                                    Klik tombol di atas untuk menambah jenis dan jumlah ternak lainnya.
+                                </p>
                             </div>
                         </div>
 
                         <!-- Step 3 Nav Action -->
-                        <div class="pt-2 flex items-center justify-between gap-3">
+                        <div class="flex items-center justify-between gap-3">
                             <button type="button" onclick="prevStep()"
                                 class="inline-flex items-center justify-center gap-2 text-slate-700 bg-slate-100 hover:bg-slate-200 focus:ring-2 focus:ring-slate-100 font-bold rounded-xl text-xs sm:text-sm py-2.5 sm:py-3 px-5 sm:px-6 transition duration-200 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -1337,6 +1398,204 @@
             }
         }
 
+        // Dynamic Multi-Livestock Repeater Controls
+        function syncLivestockFieldStates() {
+            const rows = document.querySelectorAll('#livestock-rows-container .livestock-row');
+            const isPeternak = currentRole === 'peternak';
+
+            rows.forEach((row) => {
+                const selectEl = row.querySelector('.livestock-type-select');
+                const countEl = row.querySelector('.livestock-count-input');
+                const customEl = row.querySelector('.livestock-custom-input');
+                const isOther = selectEl && selectEl.value === 'Lainnya';
+
+                if (selectEl) {
+                    selectEl.disabled = !isPeternak;
+                    if (isPeternak) {
+                        selectEl.setAttribute('required', 'required');
+                    } else {
+                        selectEl.removeAttribute('required');
+                    }
+                }
+
+                if (countEl) {
+                    countEl.disabled = !isPeternak;
+                    if (isPeternak) {
+                        countEl.setAttribute('required', 'required');
+                    } else {
+                        countEl.removeAttribute('required');
+                    }
+                }
+
+                if (customEl) {
+                    customEl.disabled = !isPeternak || !isOther;
+                    if (isPeternak && isOther) {
+                        customEl.setAttribute('required', 'required');
+                    } else {
+                        customEl.removeAttribute('required');
+                    }
+                }
+            });
+        }
+
+        function syncLivestockOptionLocks() {
+            const selects = Array.from(document.querySelectorAll('#livestock-rows-container .livestock-type-select'));
+            const chosenValues = selects
+                .map((sel) => sel.value)
+                .filter((val) => val !== '' && val !== 'Lainnya');
+
+            selects.forEach((sel) => {
+                const currentVal = sel.value;
+                Array.from(sel.options).forEach((opt) => {
+                    if (opt.value === '' || opt.value === 'Lainnya') {
+                        return;
+                    }
+                    const isUsedElsewhere = chosenValues.includes(opt.value) && opt.value !== currentVal;
+                    opt.disabled = isUsedElsewhere;
+                });
+            });
+        }
+
+        function updateLivestockSummary() {
+            const rows = document.querySelectorAll('#livestock-rows-container .livestock-row');
+            const summaryBadge = document.getElementById('livestock-summary-badge');
+            let totalCount = 0;
+
+            rows.forEach((row) => {
+                const countVal = parseInt(row.querySelector('.livestock-count-input')?.value || '0', 10);
+                if (!Number.isNaN(countVal) && countVal > 0) {
+                    totalCount += countVal;
+                }
+            });
+
+            if (summaryBadge) {
+                summaryBadge.textContent = `${rows.length} Jenis • ${totalCount.toLocaleString('id-ID')} Ekor`;
+            }
+        }
+
+        function handleLivestockTypeChange(selectEl) {
+            const row = selectEl.closest('.livestock-row');
+            const customWrap = row?.querySelector('.livestock-custom-wrap');
+            const customInput = row?.querySelector('.livestock-custom-input');
+            const isOther = selectEl.value === 'Lainnya';
+
+            if (customWrap) {
+                customWrap.classList.toggle('hidden', !isOther);
+            }
+            if (!isOther && customInput) {
+                customInput.value = '';
+            }
+
+            syncLivestockFieldStates();
+            syncLivestockOptionLocks();
+            updateLivestockSummary();
+
+            if (isOther && customInput) {
+                customInput.focus();
+            }
+        }
+
+        function reindexLivestockRows() {
+            const container = document.getElementById('livestock-rows-container');
+            if (!container) return;
+
+            const rows = container.querySelectorAll('.livestock-row');
+            const showRemoveBtn = rows.length > 1;
+
+            rows.forEach((row, index) => {
+                const labelBadge = row.querySelector('.livestock-row-label');
+                if (labelBadge) {
+                    labelBadge.textContent = `Komoditas #${index + 1}`;
+                }
+
+                const typeLabel = row.querySelector('.livestock-type-label');
+                const typeSelect = row.querySelector('.livestock-type-select');
+                if (typeSelect) {
+                    typeSelect.id = `livestock_type_${index}`;
+                    typeSelect.name = `livestock_items[${index}][type]`;
+                }
+                if (typeLabel) {
+                    typeLabel.setAttribute('for', `livestock_type_${index}`);
+                }
+
+                const customWrap = row.querySelector('.livestock-custom-wrap');
+                const customInput = row.querySelector('.livestock-custom-input');
+                const isOther = typeSelect && typeSelect.value === 'Lainnya';
+                if (customWrap) {
+                    customWrap.classList.toggle('hidden', !isOther);
+                }
+                if (customInput) {
+                    customInput.id = `livestock_custom_type_${index}`;
+                    customInput.name = `livestock_items[${index}][custom_type]`;
+                }
+
+                const countLabel = row.querySelector('.livestock-count-label');
+                const countInput = row.querySelector('.livestock-count-input');
+                if (countInput) {
+                    countInput.id = `livestock_count_${index}`;
+                    countInput.name = `livestock_items[${index}][count]`;
+                }
+                if (countLabel) {
+                    countLabel.setAttribute('for', `livestock_count_${index}`);
+                }
+
+                const removeBtn = row.querySelector('.btn-remove-livestock');
+                if (removeBtn) {
+                    removeBtn.classList.toggle('hidden', !showRemoveBtn);
+                    removeBtn.classList.toggle('inline-flex', showRemoveBtn);
+                }
+            });
+
+            syncLivestockFieldStates();
+            syncLivestockOptionLocks();
+            updateLivestockSummary();
+        }
+
+        function addLivestockRow() {
+            const container = document.getElementById('livestock-rows-container');
+            const firstRow = container?.querySelector('.livestock-row');
+            if (!container || !firstRow) return;
+
+            const clone = firstRow.cloneNode(true);
+            const selectEl = clone.querySelector('.livestock-type-select');
+            const customWrap = clone.querySelector('.livestock-custom-wrap');
+            const customInput = clone.querySelector('.livestock-custom-input');
+            const countInput = clone.querySelector('.livestock-count-input');
+
+            if (selectEl) {
+                Array.from(selectEl.options).forEach((opt) => {
+                    opt.removeAttribute('selected');
+                });
+                selectEl.selectedIndex = 0;
+            }
+            if (customWrap) {
+                customWrap.classList.add('hidden');
+            }
+            if (customInput) {
+                customInput.value = '';
+            }
+            if (countInput) {
+                countInput.value = '';
+            }
+
+            container.appendChild(clone);
+            reindexLivestockRows();
+            selectEl?.focus();
+        }
+
+        function removeLivestockRow(buttonEl) {
+            const container = document.getElementById('livestock-rows-container');
+            const row = buttonEl.closest('.livestock-row');
+            if (!container || !row) return;
+
+            if (container.querySelectorAll('.livestock-row').length <= 1) {
+                return;
+            }
+
+            row.remove();
+            reindexLivestockRows();
+        }
+
         // Dynamic Role Switcher (Peternak Milenial vs Masyarakat Umum)
         function setRole(role) {
             const roleInput = document.getElementById('role_input');
@@ -1349,8 +1608,6 @@
             const iconPeternak = document.getElementById('role-icon-peternak');
             const iconUmum = document.getElementById('role-icon-umum');
             const sectionLivestock = document.getElementById('section-livestock');
-            const livestockType = document.getElementById('livestock_type');
-            const livestockCount = document.getElementById('livestock_count');
             const ktpStar = document.getElementById('ktp-required-star');
             const badgeTitle = document.getElementById('badge-role-title');
             const subtitle = document.getElementById('subtitle-role');
@@ -1398,8 +1655,7 @@
                 if (fieldKtp) fieldKtp.classList.add('hidden');
                 if (ktpFileInput) ktpFileInput.removeAttribute('required');
                 if (sectionLivestock) sectionLivestock.classList.add('hidden');
-                if (livestockType) livestockType.removeAttribute('required');
-                if (livestockCount) livestockCount.removeAttribute('required');
+                syncLivestockFieldStates();
                 if (sectionWilayahCascading) sectionWilayahCascading.classList.add('hidden');
                 if (kabupaten) kabupaten.removeAttribute('required');
                 if (kecamatan) kecamatan.removeAttribute('required');
@@ -1446,8 +1702,7 @@
                 if (nikInput) nikInput.setAttribute('required', 'required');
                 if (fieldKtp) fieldKtp.classList.remove('hidden');
                 if (sectionLivestock) sectionLivestock.classList.remove('hidden');
-                if (livestockType) livestockType.setAttribute('required', 'required');
-                if (livestockCount) livestockCount.setAttribute('required', 'required');
+                syncLivestockFieldStates();
                 if (sectionWilayahCascading) sectionWilayahCascading.classList.remove('hidden');
                 if (kabupaten) kabupaten.setAttribute('required', 'required');
                 if (kecamatan) kecamatan.setAttribute('required', 'required');
@@ -1509,6 +1764,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const initialRole = @json(old('role', request('role', 'peternak')));
             setRole(initialRole);
+            reindexLivestockRows();
 
             const oldKab = @json(old('kabupaten'));
             const oldKec = @json(old('kecamatan'));

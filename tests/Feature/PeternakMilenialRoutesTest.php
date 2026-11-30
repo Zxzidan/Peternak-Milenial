@@ -923,6 +923,11 @@ test('register page renders all customized signup fields according to design spe
     $response->assertSee('Konfirmasi Password');
     $response->assertSee('Jenis Ternak');
     $response->assertSee('Jumlah Ternak');
+    $response->assertSee('id="livestock-rows-container"', false);
+    $response->assertSee('id="btn-add-livestock"', false);
+    $response->assertSee('Tambah Jenis Ternak Lainnya');
+    $response->assertSee('livestock_items[0][type]', false);
+    $response->assertSee('livestock_items[0][count]', false);
     $response->assertSee('Foto KTP');
     $response->assertSee('* Besar Max 10 MB');
     $response->assertSee('* Tipe: jpeg, png, dan jpg');
@@ -970,6 +975,111 @@ test('user can register with full profile fields and ktp file upload', function 
     expect($user->ktp_path)->not->toBeNull();
 
     Storage::disk('public')->assertExists($user->ktp_path);
+});
+
+test('peternak can register with multiple livestock categories and custom Lainnya type', function () {
+    $data = [
+        'name' => 'Siti Aminah',
+        'email' => 'siti.multi@peternak.id',
+        'phone_number' => '6281234567891',
+        'nik' => '3507123456780009',
+        'birth_date' => '1995-03-10',
+        'kabupaten' => 'Kabupaten Nganjuk',
+        'kecamatan' => 'Berbek',
+        'desa' => 'Tiripan',
+        'password' => 'secret1234',
+        'password_confirmation' => 'secret1234',
+        'role' => 'peternak',
+        'livestock_items' => [
+            ['type' => 'Sapi Potong', 'custom_type' => '', 'count' => 10],
+            ['type' => 'Bebek / Itik', 'custom_type' => '', 'count' => 150],
+            ['type' => 'Lainnya', 'custom_type' => 'Kuda', 'count' => 4],
+        ],
+    ];
+
+    $response = $this->post(route('register.submit'), $data);
+
+    $response->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
+
+    $user = User::where('email', 'siti.multi@peternak.id')->first();
+    expect($user)->not->toBeNull();
+    expect($user->livestock_type)->toBe('Sapi Potong, Bebek / Itik, Kuda');
+    expect($user->livestock_count)->toBe(164);
+    expect($user->livestock_commodities)->toBe([
+        ['type' => 'Sapi Potong', 'count' => 10],
+        ['type' => 'Bebek / Itik', 'count' => 150],
+        ['type' => 'Kuda', 'count' => 4],
+    ]);
+});
+
+test('peternak registration merges duplicate livestock categories cleanly', function () {
+    $response = $this->post(route('register.submit'), [
+        'name' => 'Hendra Wijaya',
+        'email' => 'hendra.merge@peternak.id',
+        'password' => 'secret1234',
+        'password_confirmation' => 'secret1234',
+        'role' => 'peternak',
+        'livestock_items' => [
+            ['type' => 'Sapi Potong', 'count' => 5],
+            ['type' => 'Sapi Potong', 'count' => 7],
+            ['type' => 'Kambing / Domba', 'count' => 18],
+        ],
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+
+    $user = User::where('email', 'hendra.merge@peternak.id')->first();
+    expect($user)->not->toBeNull();
+    expect($user->livestock_type)->toBe('Sapi Potong, Kambing / Domba');
+    expect($user->livestock_count)->toBe(30);
+    expect($user->livestock_commodities)->toBe([
+        ['type' => 'Sapi Potong', 'count' => 12],
+        ['type' => 'Kambing / Domba', 'count' => 18],
+    ]);
+});
+
+test('peternak registration validates each livestock item row type and count', function () {
+    $response = $this->from(route('register'))->post(route('register.submit'), [
+        'name' => 'Agus Salim',
+        'email' => 'agus.invalid@peternak.id',
+        'password' => 'secret1234',
+        'password_confirmation' => 'secret1234',
+        'role' => 'peternak',
+        'livestock_items' => [
+            ['type' => '', 'count' => -2],
+        ],
+    ]);
+
+    $response->assertRedirect(route('register'));
+    $response->assertSessionHasErrors([
+        'livestock_items.0.type' => 'Jenis ternak pada setiap baris wajib dipilih.',
+        'livestock_items.0.count' => 'Jumlah ternak tidak boleh kurang dari 0.',
+    ]);
+    $this->assertGuest();
+});
+
+test('masyarakat umum registration ignores livestock_items payload if present', function () {
+    $response = $this->post(route('register.submit'), [
+        'name' => 'Warga Pembeli',
+        'email' => 'warga.clean@gmail.com',
+        'birth_date' => '1999-01-20',
+        'alamat' => 'Jl. Basuki Rahmat No. 10 Surabaya',
+        'password' => 'secret1234',
+        'password_confirmation' => 'secret1234',
+        'role' => 'umum',
+        'livestock_items' => [
+            ['type' => '', 'count' => null],
+        ],
+    ]);
+
+    $response->assertRedirect(route('marketplace'));
+
+    $user = User::where('email', 'warga.clean@gmail.com')->first();
+    expect($user)->not->toBeNull();
+    expect($user->livestock_type)->toBeNull();
+    expect($user->livestock_count)->toBeNull();
+    expect($user->livestock_commodities)->toBeNull();
 });
 
 test('login and register pages render in bright theme without preview toolbar and use images from img directory', function () {

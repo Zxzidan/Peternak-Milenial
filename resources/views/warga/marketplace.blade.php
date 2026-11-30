@@ -148,14 +148,23 @@
                         </span>
                     </div>
 
-                    <!-- Tombol Beli / Checkout -->
-                    <button
-                        type="button"
-                        onclick="openBuyModal({{ $p->id }}, '{{ addslashes($p->name) }}', {{ $p->price }}, '{{ $p->unit }}', {{ $p->stock }})"
-                        class="px-3.5 py-2 bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
-                    >
-                        Pesan Sekarang
-                    </button>
+                    <!-- Tombol Beli / Checkout (Wajib Login untuk Pengunjung Tamu) -->
+                    @auth
+                        <button
+                            type="button"
+                            onclick="openBuyModal({{ $p->id }}, '{{ addslashes($p->name) }}', {{ $p->price }}, '{{ $p->unit }}', {{ $p->stock }})"
+                            class="px-3.5 py-2 bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+                        >
+                            Pesan Sekarang
+                        </button>
+                    @else
+                        <a
+                            href="{{ route('login', ['intent' => 'beli']) }}"
+                            class="px-3.5 py-2 bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs rounded-xl shadow-xs transition inline-block"
+                        >
+                            Masuk untuk Pesan
+                        </a>
+                    @endauth
                 </div>
             </div>
         </div>

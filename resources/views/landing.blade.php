@@ -88,11 +88,12 @@
 
             <!-- Center: Editorial Navigation Links (Desktop & Laptop: >= 1024px) -->
             <nav
-                class="hidden lg:flex items-center gap-5 xl:gap-7 text-xs lg:text-[13px] font-medium tracking-tight text-[#464554]">
-                <a href="#tentang" class="hover:text-[#2a14b4] transition-colors py-1">Tentang Platform</a>
-                <a href="#layanan" class="hover:text-[#2a14b4] transition-colors py-1">Ekosistem Layanan</a>
-                <a href="#testimoni" class="hover:text-[#2a14b4] transition-colors py-1">Kisah Sukses</a>
-                <a href="#faq" class="hover:text-[#2a14b4] transition-colors py-1">Pusat Informasi</a>
+                class="hidden lg:flex items-center gap-5 xl:gap-6 text-xs lg:text-[13px] font-medium tracking-tight text-[#464554]">
+                <a href="#tentang" class="text-[#2a14b4] font-semibold transition-colors py-1">Beranda</a>
+                <a href="{{ route('overview.marketplace') }}" class="hover:text-[#2a14b4] transition-colors py-1">Marketplace</a>
+                <a href="{{ route('overview.lms') }}" class="hover:text-[#2a14b4] transition-colors py-1">LMS &amp; Bimtek</a>
+                <a href="{{ route('overview.layanan') }}" class="hover:text-[#2a14b4] transition-colors py-1">Layanan &amp; Harga</a>
+                <a href="{{ route('faq') }}" class="hover:text-[#2a14b4] transition-colors py-1">Pusat Informasi</a>
             </nav>
 
             <!-- Right: Action Buttons (Desktop, Laptop & Tablet: >= 640px) -->
@@ -156,32 +157,40 @@
             class="hidden absolute top-13 sm:top-15 left-3 right-3 sm:left-5 sm:right-5 bg-white/98 backdrop-blur-xl border border-indigo-100 rounded-2xl p-4 shadow-2xl pointer-events-auto space-y-2.5 lg:hidden max-h-[calc(100vh-5rem)] overflow-y-auto transition-all duration-300">
             <nav class="flex flex-col space-y-1 text-sm font-medium text-[#464554]">
                 <a href="#tentang" onclick="closeMobileMenu()"
+                    class="px-3 py-2 rounded-xl bg-[#e2e7ff]/60 text-[#2a14b4] font-semibold transition-colors flex items-center justify-between">
+                    <span>Beranda</span>
+                    <svg class="w-4 h-4 text-[#2a14b4]" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </a>
+                <a href="{{ route('overview.marketplace') }}" onclick="closeMobileMenu()"
                     class="px-3 py-2 rounded-xl hover:bg-[#faf8ff] hover:text-[#2a14b4] transition-colors flex items-center justify-between">
-                    <span>Tentang Platform</span>
+                    <span>Overview Marketplace</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
-                <a href="#layanan" onclick="closeMobileMenu()"
+                <a href="{{ route('overview.lms') }}" onclick="closeMobileMenu()"
                     class="px-3 py-2 rounded-xl hover:bg-[#faf8ff] hover:text-[#2a14b4] transition-colors flex items-center justify-between">
-                    <span>Ekosistem Layanan</span>
+                    <span>Overview LMS &amp; Bimtek</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
-                <a href="#testimoni" onclick="closeMobileMenu()"
+                <a href="{{ route('overview.layanan') }}" onclick="closeMobileMenu()"
                     class="px-3 py-2 rounded-xl hover:bg-[#faf8ff] hover:text-[#2a14b4] transition-colors flex items-center justify-between">
-                    <span>Kisah Sukses</span>
+                    <span>Overview Layanan &amp; Harga</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                     </svg>
                 </a>
-                <a href="#faq" onclick="closeMobileMenu()"
+                <a href="{{ route('faq') }}" onclick="closeMobileMenu()"
                     class="px-3 py-2 rounded-xl hover:bg-[#faf8ff] hover:text-[#2a14b4] transition-colors flex items-center justify-between">
-                    <span>Pusat Informasi</span>
+                    <span>Pusat Informasi &amp; FAQ</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -426,35 +435,37 @@
                 </p>
             </header>
 
-            <!-- Grid of Cards (Single col on phone, 2 cols on tablet, 3 cols on desktop) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8 w-full">
+            <!-- Grid of Cards (2x2 Balanced Overview of All 4 Real Platform Pillars) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7 w-full">
 
-                <!-- Feature 1: Posko Darurat Kesmavet -->
+                <!-- Feature 1: Marketplace Produk Ternak -->
                 <article
                     class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-indigo-500/5 hover:border-indigo-200 hover:-translate-y-1 transition-all duration-300">
                     <div>
-                        <div
-                            class="w-12 h-12 rounded-xl bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                            </svg>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-xl bg-[#eef2ff] text-[#4f46e5] flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                </svg>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                                {{ $verifiedProductsCount ?? 0 }} Produk Terverifikasi
+                            </span>
                         </div>
                         <h3
                             class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-bold text-[#131b2e] text-lg sm:text-[19px] tracking-[-0.01em] leading-snug mb-2.5">
-                            Posko Darurat Kesmavet 24 Jam
+                            Marketplace Komoditas &amp; Olahan Ternak
                         </h3>
                         <p
                             class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-normal text-[#64748b] text-xs sm:text-[13.5px] leading-relaxed mb-8">
-                            Sistem pelaporan siaga gejala klinis ternak dan konsultasi cepat bersama dokter hewan dinas
-                            terdekat di tingkat 38 kabupaten/kota.
+                            Etalase belanja langsung susu pasteurisasi, telur bebek, daging sapi, dan pakan dari peternak Jawa Timur yang telah lolos kurasi mutu Dinas serta pengiriman rantai dingin.
                         </p>
                     </div>
                     <div class="mt-auto">
-                        <a href="{{ route('darurat') }}"
+                        <a href="{{ route('overview.marketplace') }}"
                             class="inline-flex items-center gap-1.5 [font-family:'Plus_Jakarta_Sans',sans-serif] font-semibold text-[#4338ca] text-xs sm:text-sm hover:text-indigo-800 transition-colors group">
-                            <span>Buka Siaga Darurat</span>
+                            <span>Lihat Overview Marketplace</span>
                             <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none"
                                 stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -464,29 +475,105 @@
                     </div>
                 </article>
 
-                <!-- Feature 2: Transparansi Harga Pasar Harian -->
+                <!-- Feature 2: LMS, Bimtek & E-Sertifikat -->
                 <article
-                    class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-purple-500/5 hover:border-purple-200 hover:-translate-y-1 transition-all duration-300">
+                    class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-emerald-500/5 hover:border-emerald-200 hover:-translate-y-1 transition-all duration-300">
                     <div>
-                        <div
-                            class="w-12 h-12 rounded-xl bg-[#f5f3ff] text-[#7c3aed] flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-                            </svg>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-xl bg-[#ecfdf5] text-[#059669] flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+                                </svg>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-[#e2e7ff] text-[#2a14b4] border border-indigo-200 text-[11px] font-semibold">
+                                {{ $materialsCount ?? 0 }} Modul &amp; {{ $activeTrainingsCount ?? 0 }} Bimtek
+                            </span>
                         </div>
                         <h3
                             class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-bold text-[#131b2e] text-lg sm:text-[19px] tracking-[-0.01em] leading-snug mb-2.5">
-                            Transparansi Rujukan Harga Pasar
+                            LMS, Bimtek Pakan &amp; Sertifikasi Resmi
                         </h3>
                         <p
                             class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-normal text-[#64748b] text-xs sm:text-[13.5px] leading-relaxed mb-8">
-                            Pembaruan harian harga sapi potong, susu murni, kambing, dan telur langsung dari pasar hewan
-                            serta koperasi ternak se-Jawa Timur.
+                            Kurikulum video pembelajaran mandiri, kelas daring Zoom, Bimtek lapangan, kuis evaluasi otomatis, serta penerbitan E-Sertifikat ber-barcode Dinas Peternakan Jatim.
                         </p>
                     </div>
                     <div class="mt-auto">
+                        <a href="{{ route('overview.lms') }}"
+                            class="inline-flex items-center gap-1.5 [font-family:'Plus_Jakarta_Sans',sans-serif] font-semibold text-[#4338ca] text-xs sm:text-sm hover:text-indigo-800 transition-colors group">
+                            <span>Lihat Overview LMS &amp; Bimtek</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none"
+                                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Feature 3: Kesehatan Hewan & Dokter Puskeswan -->
+                <article
+                    class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-cyan-500/5 hover:border-cyan-200 hover:-translate-y-1 transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                </svg>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 text-[11px] font-semibold">
+                                {{ $vetsCount ?? 0 }} Dokter Puskeswan
+                            </span>
+                        </div>
+                        <h3
+                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-bold text-[#131b2e] text-lg sm:text-[19px] tracking-[-0.01em] leading-snug mb-2.5">
+                            Telemedisin Dokter Hewan &amp; E-Tag Ternak
+                        </h3>
+                        <p
+                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-normal text-[#64748b] text-xs sm:text-[13.5px] leading-relaxed mb-8">
+                            Pelaporan gejala klinis ternak berpenugasan otomatis ke dokter hewan Puskeswan, penjadwalan kunjungan kandang, manajemen E-Tag, dan dokumen Rekam Medis SOAP.
+                        </p>
+                    </div>
+                    <div class="mt-auto">
+                        <a href="{{ route('overview.layanan') }}"
+                            class="inline-flex items-center gap-1.5 [font-family:'Plus_Jakarta_Sans',sans-serif] font-semibold text-[#4338ca] text-xs sm:text-sm hover:text-indigo-800 transition-colors group">
+                            <span>Lihat Overview Kesehatan &amp; Dokter</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none"
+                                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Feature 4: Transparansi Harga Pasar & Pameran -->
+                <article
+                    class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-purple-500/5 hover:border-purple-200 hover:-translate-y-1 transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-xl bg-[#f5f3ff] text-[#7c3aed] flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                                </svg>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">
+                                {{ $commodityCount ?? 0 }} Komoditas &amp; {{ $centerCount ?? 0 }} Sentra
+                            </span>
+                        </div>
+                        <h3
+                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-bold text-[#131b2e] text-lg sm:text-[19px] tracking-[-0.01em] leading-snug mb-2.5">
+                            Rujukan Harga Harian &amp; Agenda Pameran Expo
+                        </h3>
+                        <p
+                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-normal text-[#64748b] text-xs sm:text-[13.5px] leading-relaxed mb-8">
+                            Pembaruan harian harga daging sapi, susu murni, kambing, dan telur dari pasar hewan serta koperasi se-Jawa Timur, lengkap dengan kalender pameran ternak daerah.
+                        </p>
+                    </div>
+                    <div class="mt-auto flex flex-wrap items-center gap-4">
                         <a href="{{ route('harga-komoditas') }}"
                             class="inline-flex items-center gap-1.5 [font-family:'Plus_Jakarta_Sans',sans-serif] font-semibold text-[#4338ca] text-xs sm:text-sm hover:text-indigo-800 transition-colors group">
                             <span>Pantau Harga Harian</span>
@@ -496,40 +583,9 @@
                                     d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
                         </a>
-                    </div>
-                </article>
-
-                <!-- Feature 3: Bimtek Pakan & Sertifikasi NKV -->
-                <article
-                    class="flex flex-col justify-between p-7 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-xl hover:shadow-emerald-500/5 hover:border-emerald-200 hover:-translate-y-1 transition-all duration-300 md:col-span-2 lg:col-span-1">
-                    <div>
-                        <div
-                            class="w-12 h-12 rounded-xl bg-[#ecfdf5] text-[#059669] flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
-                            </svg>
-                        </div>
-                        <h3
-                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-bold text-[#131b2e] text-lg sm:text-[19px] tracking-[-0.01em] leading-snug mb-2.5">
-                            Bimtek Pakan &amp; Sertifikasi NKV
-                        </h3>
-                        <p
-                            class="[font-family:'Plus_Jakarta_Sans',sans-serif] font-normal text-[#64748b] text-xs sm:text-[13.5px] leading-relaxed mb-8">
-                            Kurikulum formulasi silase mandiri biomassa lokal serta bimbingan audit sanitasi kandang
-                            untuk pemenuhan sertifikat Nomor Kontrol Veteriner.
-                        </p>
-                    </div>
-                    <div class="mt-auto">
-                        <a href="{{ route('pelatihan') }}"
-                            class="inline-flex items-center gap-1.5 [font-family:'Plus_Jakarta_Sans',sans-serif] font-semibold text-[#4338ca] text-xs sm:text-sm hover:text-indigo-800 transition-colors group">
-                            <span>Jadwal Bimtek Terbuka</span>
-                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none"
-                                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
+                        <a href="{{ route('pameran') }}"
+                            class="text-xs font-semibold text-emerald-700 hover:underline">
+                            Agenda Pameran &rarr;
                         </a>
                     </div>
                 </article>
