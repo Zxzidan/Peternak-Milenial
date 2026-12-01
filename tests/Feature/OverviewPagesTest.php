@@ -59,7 +59,9 @@ test('marketplace overview page renders publicly and hides unverified products',
     $response = $this->get(route('overview.marketplace', ['q' => 'Terverifikasi Overview']));
 
     $response->assertOk();
-    $response->assertSee('MARKETPLACE PETERNAK MILENIAL');
+    $response->assertSee('Komoditas Ternak Segar');
+    $response->assertDontSee('MARKETPLACE PETERNAK MILENIAL');
+    $response->assertDontSee('Produk Terverifikasi Dinas');
     $response->assertSee('Filters');
     $response->assertSee($verifiedProduct->name);
     $response->assertSee(route('overview.marketplace.show', $verifiedProduct));
@@ -192,7 +194,9 @@ test('lms overview page renders publicly with trainings and learning materials',
     $response = $this->get(route('overview.lms'));
 
     $response->assertOk();
-    $response->assertSee('LMS & BIMBINGAN TEKNIS (BIMTEK)');
+    $response->assertSee('Pembelajaran Mandiri, Kelas Zoom');
+    $response->assertDontSee('LMS & BIMBINGAN TEKNIS (BIMTEK)');
+    $response->assertDontSee('Program Terbuka');
     $response->assertSee('Video & Modul Mandiri');
     $response->assertSee('E-Sertifikat Resmi Dinas');
     $response->assertSee(route('pelatihan'));
@@ -202,7 +206,9 @@ test('layanan overview page renders publicly with veterinarians prices and exhib
     $response = $this->get(route('overview.layanan'));
 
     $response->assertOk();
-    $response->assertSee('EKOSISTEM LAYANAN TERPADU');
+    $response->assertSee('Kesehatan Hewan, Rujukan Harga');
+    $response->assertDontSee('EKOSISTEM LAYANAN TERPADU');
+    $response->assertDontSee('Kab/Kota Terintegrasi');
     $response->assertSee('Konsultasi Dokter Puskeswan');
     $response->assertSee('Rujukan Harga Komoditas');
     $response->assertSee('Pameran Ternak & Agenda Kegiatan Dinas');

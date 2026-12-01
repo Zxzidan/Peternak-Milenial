@@ -22,16 +22,6 @@
 
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="max-w-2xl space-y-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-white/15 text-white border border-white/25">
-                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span>
-                            MARKETPLACE PETERNAK MILENIAL
-                        </span>
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-indigo-100 border border-white/20">
-                            {{ $verifiedProductsCount }} Produk Terverifikasi Dinas
-                        </span>
-                    </div>
-
                     <h1 class="font-extrabold text-white text-2xl sm:text-3xl lg:text-[34px] tracking-tight leading-tight">
                         Komoditas Ternak Segar &amp; Olahan Langsung dari Peternak Jatim
                     </h1>

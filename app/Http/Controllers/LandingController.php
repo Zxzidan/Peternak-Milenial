@@ -111,7 +111,6 @@ class LandingController extends Controller
             'selectedCategories' => $selectedCategories,
             'selectedRegions' => array_map('strval', $selectedRegions),
             'selectedSort' => $sort,
-            'verifiedProductsCount' => Product::where('status', 'active')->where('is_verified', true)->count(),
             'regionCount' => Region::count(),
         ]);
     }
