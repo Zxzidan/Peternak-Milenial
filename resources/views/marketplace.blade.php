@@ -968,21 +968,6 @@
                 <!-- Visual Header -->
                 <div>
                     <div class="relative h-40 bg-gray-50 dark:bg-gray-750 p-3.5 flex flex-col justify-between">
-                        <div class="flex items-center justify-between z-10">
-                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 bg-white/90 dark:bg-gray-800/90 px-2 py-0.5 rounded shadow-2xs border border-gray-200/80 dark:border-gray-700">
-                                📍 {{ str_replace(['Kabupaten ', 'Kota '], '', $product->region?->name ?? 'Jatim') }}
-                            </span>
-                            @if($product->is_verified)
-                                <span class="inline-flex items-center text-[10px] font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">
-                                    ✓ Disnak Verified
-                                </span>
-                            @else
-                                <span class="inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                                    Menunggu Verifikasi
-                                </span>
-                            @endif
-                        </div>
-
                         <!-- Emblem Center or Product Image -->
                         @if($product->image_path)
                             <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="absolute inset-0 w-full h-full object-cover">
@@ -1012,11 +997,6 @@
                         <h3 class="text-sm font-bold text-gray-900 dark:text-white line-clamp-1 leading-snug" title="{{ $product->name }}">
                             {{ $product->name }}
                         </h3>
-
-                        <div class="mt-3 pt-2 border-t border-gray-100 dark:border-gray-700/60 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                            <span class="text-gray-400">👨‍🌾</span>
-                            <span class="truncate font-medium">{{ $product->seller?->name ?? 'Peternak Binaan' }}</span>
-                        </div>
                     </div>
                 </div>
 

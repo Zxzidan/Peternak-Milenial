@@ -49,6 +49,8 @@ test('masyarakat can search and filter livestock products in marketplace catalog
     $response->assertOk();
     $response->assertSee('Marketplace Peternak Milenial');
     $response->assertSee('Beli Sekarang');
+    $response->assertDontSee('Disnak Verified');
+    $response->assertDontSee('👨‍🌾');
     $response->assertDontSee('Pasar Digital Peternak Milenial Jatim');
     $response->assertDontSee('Bebas Ongkir Subsidi Jatim');
 
