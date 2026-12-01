@@ -59,6 +59,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'birth_date' => 'date',
+            'nik' => 'encrypted',
             'livestock_count' => 'integer',
             'livestock_commodities' => 'array',
             'password' => 'hashed',

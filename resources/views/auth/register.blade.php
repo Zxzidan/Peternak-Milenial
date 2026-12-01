@@ -195,7 +195,7 @@
                     $initialStepIndex = 0;
                     if ($errors->any()) {
                         $oldRole = old('role', request('role', 'peternak'));
-                        if ($errors->has('password') || $errors->has('password_confirmation') || $errors->has('ktp_file')) {
+                        if ($errors->has('password') || $errors->has('password_confirmation')) {
                             $initialStepIndex = ($oldRole === 'umum') ? 2 : 3;
                         } elseif ($errors->has('livestock_type') || $errors->has('livestock_count') || $errors->has('livestock_items') || $errors->has('livestock_items.*')) {
                             $initialStepIndex = 2;
@@ -208,7 +208,7 @@
                 @endphp
 
                 <!-- Register Form (Step-by-Step Wizard) -->
-                <form id="register-form" action="{{ route('register.submit') }}" method="POST" enctype="multipart/form-data" class="space-y-5 sm:space-y-6">
+                <form id="register-form" action="{{ route('register.submit') }}" method="POST" class="space-y-5 sm:space-y-6">
                     @csrf
                     <input type="hidden" name="role" id="role_input" value="{{ old('role', request('role', 'peternak')) }}">
                     <input type="hidden" name="terms" value="1">
@@ -686,7 +686,7 @@
                             </button>
                             <button type="button" onclick="nextStep()"
                                 class="inline-flex items-center justify-center gap-2 text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-100 font-bold rounded-xl text-xs sm:text-sm py-2.5 sm:py-3 px-6 sm:px-7 transition duration-200 shadow-sm shadow-blue-500/20 hover:shadow-md cursor-pointer">
-                                <span id="btn-next-step3-label">Lanjut: Keamanan &amp; KTP</span>
+                                <span id="btn-next-step3-label">Lanjut: Keamanan Akun</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                                 </svg>
@@ -694,9 +694,9 @@
                         </div>
                     </div>
 
-                    <!-- STEP PANE 4: Keamanan Akun & Berkas KTP -->
+                    <!-- STEP PANE 4: Keamanan Akun -->
                     <div id="step-pane-4" class="step-pane hidden space-y-4 sm:space-y-5">
-                        <!-- SECTION 4: Keamanan & Berkas Verifikasi -->
+                        <!-- SECTION 4: Keamanan Akun -->
                         <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 sm:p-6 space-y-4 sm:space-y-5 shadow-2xs">
                             <div class="flex items-center gap-3 pb-3.5 sm:pb-4 border-b border-slate-200/80">
                                 <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
@@ -705,8 +705,8 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h2 id="sec4-title" class="text-sm sm:text-base font-bold text-slate-900 leading-normal">Keamanan Akun &amp; Berkas Identitas</h2>
-                                    <p id="sec4-desc" class="text-xs sm:text-sm text-slate-500 leading-normal mt-0.5">Kata sandi akun dan unggah foto KTP resmi untuk validasi</p>
+                                    <h2 id="sec4-title" class="text-sm sm:text-base font-bold text-slate-900 leading-normal">Keamanan Akun</h2>
+                                    <p id="sec4-desc" class="text-xs sm:text-sm text-slate-500 leading-normal mt-0.5">Buat kata sandi akun untuk login ke dalam sistem</p>
                                 </div>
                             </div>
 
@@ -754,36 +754,6 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             </svg>
                                         </button>
-                                    </div>
-                                </div>
-
-                                <!-- Foto KTP (Comfortable Dropzone Container) -->
-                                <div id="field-ktp" class="sm:col-span-2">
-                                    <label for="ktp_file" class="block mb-2 text-xs sm:text-sm font-semibold text-slate-700">
-                                        Foto KTP<span id="ktp-required-star" class="text-red-500 font-bold ml-0.5">*</span>
-                                    </label>
-                                    <div class="p-3.5 sm:p-4 border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl bg-white hover:bg-blue-50/25 transition group">
-                                        <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
-                                            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-                                                </svg>
-                                            </div>
-                                            <div class="flex-1 w-full text-center sm:text-left">
-                                                <input type="file" name="ktp_file" id="ktp_file" accept=".jpeg,.png,.jpg"
-                                                    class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer transition shadow-2xs" />
-                                                <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-500 font-normal">
-                                                    <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg text-slate-600">
-                                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                                        * Besar Max 10 MB
-                                                    </span>
-                                                    <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg text-slate-600">
-                                                        <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                                        * Tipe: jpeg, png, dan jpg
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1234,9 +1204,9 @@
                 {
                     paneId: 'step-pane-4',
                     badge: 'Langkah 4 dari 4',
-                    title: 'Keamanan Akun & Berkas KTP',
+                    title: 'Keamanan Akun',
                     navTitle: 'Keamanan',
-                    navSub: 'Kata sandi & KTP'
+                    navSub: 'Kata sandi akun'
                 }
             ],
             umum: [
@@ -1608,7 +1578,6 @@
             const iconPeternak = document.getElementById('role-icon-peternak');
             const iconUmum = document.getElementById('role-icon-umum');
             const sectionLivestock = document.getElementById('section-livestock');
-            const ktpStar = document.getElementById('ktp-required-star');
             const badgeTitle = document.getElementById('badge-role-title');
             const subtitle = document.getElementById('subtitle-role');
             const btnLabel = document.getElementById('submit-btn-label');
@@ -1617,8 +1586,6 @@
             const phoneNumber = document.getElementById('phone_number');
             const fieldNik = document.getElementById('field-nik');
             const nikInput = document.getElementById('nik');
-            const fieldKtp = document.getElementById('field-ktp');
-            const ktpFileInput = document.getElementById('ktp_file');
             const fieldAlamat = document.getElementById('field-alamat');
             const alamatInput = document.getElementById('alamat');
             const sectionWilayahCascading = document.getElementById('section-wilayah-cascading');
@@ -1652,8 +1619,6 @@
                 if (phoneNumber) phoneNumber.removeAttribute('required');
                 if (fieldNik) fieldNik.classList.add('hidden');
                 if (nikInput) nikInput.removeAttribute('required');
-                if (fieldKtp) fieldKtp.classList.add('hidden');
-                if (ktpFileInput) ktpFileInput.removeAttribute('required');
                 if (sectionLivestock) sectionLivestock.classList.add('hidden');
                 syncLivestockFieldStates();
                 if (sectionWilayahCascading) sectionWilayahCascading.classList.add('hidden');
@@ -1700,14 +1665,12 @@
                 if (phoneNumber) phoneNumber.setAttribute('required', 'required');
                 if (fieldNik) fieldNik.classList.remove('hidden');
                 if (nikInput) nikInput.setAttribute('required', 'required');
-                if (fieldKtp) fieldKtp.classList.remove('hidden');
                 if (sectionLivestock) sectionLivestock.classList.remove('hidden');
                 syncLivestockFieldStates();
                 if (sectionWilayahCascading) sectionWilayahCascading.classList.remove('hidden');
                 if (kabupaten) kabupaten.setAttribute('required', 'required');
                 if (kecamatan) kecamatan.setAttribute('required', 'required');
                 if (desa) desa.setAttribute('required', 'required');
-                if (ktpStar) ktpStar.classList.remove('hidden');
                 if (alamatInput) alamatInput.removeAttribute('required');
 
                 // Update text header
@@ -1715,8 +1678,8 @@
                 if (sec1Desc) sec1Desc.textContent = 'Informasi utama untuk verifikasi keanggotaan peternak';
                 if (sec2Title) sec2Title.textContent = 'Wilayah Domisili (Jawa Timur)';
                 if (sec2Desc) sec2Desc.textContent = 'Penentuan sentra binaan dan penugasan petugas pendamping';
-                if (sec4Title) sec4Title.textContent = 'Keamanan Akun & Berkas Identitas';
-                if (sec4Desc) sec4Desc.textContent = 'Kata sandi akun dan unggah foto KTP resmi untuk validasi';
+                if (sec4Title) sec4Title.textContent = 'Keamanan Akun';
+                if (sec4Desc) sec4Desc.textContent = 'Buat kata sandi akun untuk login ke dalam sistem';
 
                 if (badgeTitle) {
                     badgeTitle.textContent = 'Pendaftaran Peternak Milenial Jatim';

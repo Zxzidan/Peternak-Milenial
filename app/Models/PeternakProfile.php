@@ -27,6 +27,7 @@ class PeternakProfile extends Model
     protected function casts(): array
     {
         return [
+            'nik' => 'encrypted',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'verified_at' => 'datetime',

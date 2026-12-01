@@ -5,6 +5,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
@@ -202,6 +204,15 @@ test('peternak sees edit profil instead of profil peternak in dropdown and can a
     expect($fresh->alamat)->toBe('Dusun Tiripan RT 04/RW 02, Berbek, Nganjuk');
     expect($fresh->peternakProfile->farm_name)->toBe('Peternakan Berkah Tiripan Baru');
     expect($fresh->peternakProfile->verification_status)->toBe('verified');
+    expect($fresh->nik)->toBe('3578052209800026');
+    expect($fresh->peternakProfile->nik)->toBe('3578052209800026');
+
+    $rawUserNik = DB::table('users')->where('id', $fresh->id)->value('nik');
+    $rawProfileNik = DB::table('peternak_profiles')->where('id', $fresh->peternakProfile->id)->value('nik');
+    expect($rawUserNik)->not->toBe('3578052209800026');
+    expect($rawProfileNik)->not->toBe('3578052209800026');
+    expect(Crypt::decryptString($rawUserNik))->toBe('3578052209800026');
+    expect(Crypt::decryptString($rawProfileNik))->toBe('3578052209800026');
     expect($fresh->livestock_count)->toBe(265);
     expect($fresh->livestock_type)->toBe('Bebek / Itik, Kambing / Domba, Entok');
     expect($fresh->livestock_commodities)->toBe([

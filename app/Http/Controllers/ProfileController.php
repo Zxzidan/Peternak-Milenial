@@ -119,7 +119,7 @@ class ProfileController extends Controller
             if ($existingProfile) {
                 $existingProfile->update([
                     'farm_name' => $farmName !== '' ? $farmName : $existingProfile->farm_name,
-                    'nik' => $userData['nik'] ?? $existingProfile->nik,
+                    'nik' => $request->has('nik') ? ($userData['nik'] ?? null) : $existingProfile->nik,
                     'address' => $alamat !== '' ? $alamat : $existingProfile->address,
                 ]);
             } elseif ($farmName !== '') {

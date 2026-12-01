@@ -18,8 +18,8 @@ use App\Models\TrainingRegistration;
 use App\Models\User;
 use App\Models\Veterinarian;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
@@ -928,9 +928,9 @@ test('register page renders all customized signup fields according to design spe
     $response->assertSee('Tambah Jenis Ternak Lainnya');
     $response->assertSee('livestock_items[0][type]', false);
     $response->assertSee('livestock_items[0][count]', false);
-    $response->assertSee('Foto KTP');
-    $response->assertSee('* Besar Max 10 MB');
-    $response->assertSee('* Tipe: jpeg, png, dan jpg');
+    $response->assertDontSee('Foto KTP');
+    $response->assertDontSee('* Besar Max 10 MB');
+    $response->assertDontSee('* Tipe: jpeg, png, dan jpg');
     $response->assertSee('Kabupaten Madiun');
     $response->assertSee('Mejayan');
     $response->assertDontSee('Madiun Utara');
@@ -938,11 +938,7 @@ test('register page renders all customized signup fields according to design spe
     $response->assertSee('Sign Up');
 });
 
-test('user can register with full profile fields and ktp file upload', function () {
-    Storage::fake('public');
-
-    $file = UploadedFile::fake()->create('ktp_user.jpg', 500, 'image/jpeg');
-
+test('user can register with full profile fields without ktp file upload', function () {
     $data = [
         'name' => 'Budi Santoso',
         'email' => 'budi.santoso@peternak.id',
@@ -956,7 +952,6 @@ test('user can register with full profile fields and ktp file upload', function 
         'password_confirmation' => 'secret1234',
         'livestock_type' => 'Sapi Potong',
         'livestock_count' => 12,
-        'ktp_file' => $file,
     ];
 
     $response = $this->post(route('register.submit'), $data);
@@ -972,9 +967,11 @@ test('user can register with full profile fields and ktp file upload', function 
     expect($user->desa)->toBe('Ardirejo');
     expect($user->livestock_type)->toBe('Sapi Potong');
     expect($user->livestock_count)->toBe(12);
-    expect($user->ktp_path)->not->toBeNull();
+    expect($user->ktp_path)->toBeNull();
 
-    Storage::disk('public')->assertExists($user->ktp_path);
+    $rawNik = DB::table('users')->where('id', $user->id)->value('nik');
+    expect($rawNik)->not->toBe('3507123456780001');
+    expect(Crypt::decryptString($rawNik))->toBe('3507123456780001');
 });
 
 test('peternak can register with multiple livestock categories and custom Lainnya type', function () {

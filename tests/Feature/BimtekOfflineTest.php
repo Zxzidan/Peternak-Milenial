@@ -5,6 +5,8 @@ use App\Models\TrainingRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -76,6 +78,10 @@ test('peternak registers bimtek offline with document: records registration code
     expect($registration)->not->toBeNull();
     expect($registration->registration_code)->toStartWith('REG-BMTK-');
     expect($registration->nik)->toBe('3514081203760001');
+
+    $rawRegNik = DB::table('training_registrations')->where('id', $registration->id)->value('nik');
+    expect($rawRegNik)->not->toBe('3514081203760001');
+    expect(Crypt::decryptString($rawRegNik))->toBe('3514081203760001');
     expect($registration->phone_number)->toBe('081234567890');
     expect($registration->farm_name)->toBe('Kelompok Ternak Sumber Makmur');
     expect($registration->requirement_document_name)->toBe('surat_keterangan_peternak.pdf');

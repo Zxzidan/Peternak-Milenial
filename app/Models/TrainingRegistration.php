@@ -27,6 +27,7 @@ class TrainingRegistration extends Model
     protected function casts(): array
     {
         return [
+            'nik' => 'encrypted',
             'registered_at' => 'datetime',
         ];
     }

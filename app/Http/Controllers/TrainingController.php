@@ -280,6 +280,8 @@ class TrainingController extends Controller
         $regPrefix = (! $training->is_online || $docPath) ? 'REG-BMTK-' : 'REG-';
         $regCode = $regPrefix.strtoupper(Str::random(4)).'-'.date('dmy');
 
+        $regNik = trim((string) $request->input('nik', $user->peternakProfile?->nik ?? $user->nik ?? ''));
+
         TrainingRegistration::create([
             'training_id' => $training->id,
             'user_id' => $user->id,
@@ -289,9 +291,9 @@ class TrainingController extends Controller
             'notes' => $request->input('notes', 'Pendaftaran online melalui portal Peternak Milenial Jatim'),
             'requirement_document_path' => $docPath,
             'requirement_document_name' => $docName,
-            'nik' => $request->input('nik', $user->profile?->nik),
+            'nik' => $regNik !== '' ? $regNik : null,
             'phone_number' => $request->input('phone_number', $user->phone_number),
-            'farm_name' => $request->input('farm_name', $user->profile?->farm_name),
+            'farm_name' => $request->input('farm_name', $user->peternakProfile?->farm_name),
         ]);
 
         $training->decrement('remaining_quota');
@@ -368,6 +370,8 @@ class TrainingController extends Controller
 
         $regCode = 'REG-BMTK-'.strtoupper(Str::random(4)).'-'.date('dmy');
 
+        $offlineNik = trim((string) ($validated['nik'] ?? $user->peternakProfile?->nik ?? $user->nik ?? ''));
+
         TrainingRegistration::create([
             'training_id' => $training->id,
             'user_id' => $user->id,
@@ -376,9 +380,9 @@ class TrainingController extends Controller
             'registered_at' => now(),
             'requirement_document_path' => $documentPath,
             'requirement_document_name' => $documentName,
-            'nik' => $validated['nik'] ?? $user->profile?->nik,
+            'nik' => $offlineNik !== '' ? $offlineNik : null,
             'phone_number' => $validated['phone_number'] ?? $user->phone_number,
-            'farm_name' => $validated['farm_name'] ?? $user->profile?->farm_name,
+            'farm_name' => $validated['farm_name'] ?? $user->peternakProfile?->farm_name,
             'notes' => $validated['notes'] ?? 'Pendaftaran Bimtek Offline dengan verifikasi dokumen persyaratan',
         ]);
 

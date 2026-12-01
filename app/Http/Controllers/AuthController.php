@@ -97,7 +97,6 @@ class AuthController extends Controller
             'livestock_items.*.type' => ['exclude_if:role,umum', 'required_with:livestock_items', 'string', 'max:100'],
             'livestock_items.*.custom_type' => ['exclude_if:role,umum', 'nullable', 'string', 'max:100'],
             'livestock_items.*.count' => ['exclude_if:role,umum', 'required_with:livestock_items', 'integer', 'min:0'],
-            'ktp_file' => ['nullable', 'file', 'mimes:jpeg,png,jpg', 'max:10240'],
             'role' => ['nullable', 'in:peternak,umum'],
             'terms' => ['nullable'],
         ], [
@@ -115,23 +114,17 @@ class AuthController extends Controller
             'livestock_items.*.count.required_with' => 'Jumlah ternak pada setiap jenis wajib diisi.',
             'livestock_items.*.count.integer' => 'Jumlah ternak harus berupa angka bulat.',
             'livestock_items.*.count.min' => 'Jumlah ternak tidak boleh kurang dari 0.',
-            'ktp_file.max' => 'Ukuran berkas KTP maksimal 10 MB.',
-            'ktp_file.mimes' => 'Format berkas KTP harus jpeg, png, atau jpg.',
         ]);
 
         $role = $validated['role'] ?? 'peternak';
         $livestockData = $this->normalizeLivestockData($validated, $role);
-
-        $ktpPath = null;
-        if ($request->hasFile('ktp_file')) {
-            $ktpPath = $request->file('ktp_file')->store('ktp_documents', 'public');
-        }
+        $nik = isset($validated['nik']) ? trim((string) $validated['nik']) : '';
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone_number' => $validated['phone_number'] ?? $request->input('phone') ?? null,
-            'nik' => $validated['nik'] ?? null,
+            'nik' => $nik !== '' ? $nik : null,
             'birth_date' => $validated['birth_date'] ?? null,
             'kabupaten' => $validated['kabupaten'] ?? null,
             'kecamatan' => $validated['kecamatan'] ?? null,
@@ -140,7 +133,7 @@ class AuthController extends Controller
             'livestock_type' => $livestockData['livestock_type'],
             'livestock_count' => $livestockData['livestock_count'],
             'livestock_commodities' => $livestockData['livestock_commodities'],
-            'ktp_path' => $ktpPath,
+            'ktp_path' => null,
             'role' => $role,
             'is_active' => true,
             'password' => Hash::make($validated['password']),
