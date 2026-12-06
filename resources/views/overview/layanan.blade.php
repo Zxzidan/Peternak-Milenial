@@ -3,215 +3,386 @@
 @section('title', 'Overview Layanan Terpadu — Peternak Milenial Dinas Peternakan Jawa Timur')
 
 @section('content')
-    <!-- 1. HERO OVERVIEW BANNER + 4 KPI CARDS (Aligned with Website Navy-Indigo Theme) -->
-    <section class="bg-[#faf8ff] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 md:px-8 lg:px-12 border-b border-indigo-100/70">
-        <div class="max-w-[1180px] mx-auto space-y-5 sm:space-y-6">
+    @php
+        $heroPrices = $latestPrices->take(2);
+        $exhibitionCovers = [
+            'img/hiasan baru 1.jpg',
+            'img/hiasan baru 3.jpg',
+            'img/peternakan2.webp',
+        ];
+    @endphp
 
-            <!-- Brand Gradient Hero Card -->
-            <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-linear-to-r from-[#1e1b4b] via-indigo-900 to-[#2a14b4] text-white shadow-[0_14px_34px_-12px_rgba(42,20,180,0.32)] p-6 sm:p-8 lg:p-9">
-                <div class="pointer-events-none absolute -right-12 -top-12 w-64 h-64 rounded-full bg-indigo-400/20 blur-3xl"></div>
-                <div class="pointer-events-none absolute -left-10 -bottom-12 w-56 h-56 rounded-full bg-white/10 blur-3xl"></div>
-
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div class="max-w-2xl space-y-3">
-                        <h1 class="font-extrabold text-white text-2xl sm:text-3xl lg:text-[34px] tracking-tight leading-tight">
+    <!-- 1. EDITORIAL SPLIT HERO + INTEGRATED SERVICE INDICATORS -->
+    <section class="bg-white border-b border-slate-200/80 px-4 sm:px-6 md:px-8 lg:px-12 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-16">
+        <div class="max-w-[1180px] mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <!-- Left: Headline, Value & Quiet Metrics Strip -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="space-y-4">
+                        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-slate-900 tracking-[-0.025em] leading-[1.15]">
                             Kesehatan Hewan, Rujukan Harga &amp; Agenda Pameran
                         </h1>
 
-                        <p class="text-xs sm:text-sm text-indigo-100/95 leading-relaxed max-w-xl">
-                            Integrasi layanan telemedisin dokter hewan Puskeswan, pelacakan populasi E-Tag, pantauan harga komoditas Jawa Timur, dan agenda pameran peternakan.
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                            Integrasi layanan telemedisin dokter hewan Puskeswan, pencatatan populasi E-Tag, pantauan harga komoditas Jawa Timur, pemetaan sentra produksi, dan agenda pameran peternakan.
                         </p>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <a href="{{ route('harga-komoditas') }}"
-                            class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-white hover:bg-[#f2f3ff] text-[#2a14b4] text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-[0.98] whitespace-nowrap">
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#013a85] hover:bg-[#022f6e] text-white text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#013a85] focus-visible:ring-offset-2 whitespace-nowrap">
                             <span>Pantau Harga Komoditas</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
                         </a>
                         <a href="{{ route('pameran') }}"
-                            class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold backdrop-blur-xs transition-colors whitespace-nowrap">
+                            class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#013a85] focus-visible:ring-offset-2 whitespace-nowrap">
                             Lihat Agenda Pameran
                         </a>
                     </div>
+
+                    <!-- Quiet Service Metrics Strip -->
+                    <dl class="pt-6 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-4">
+                        <div>
+                            <dt class="text-xs text-slate-500">Dokter Hewan Siaga</dt>
+                            <dd class="mt-1 text-2xl font-semibold text-[#013a85] tabular-nums">{{ $vetsCount }}</dd>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Tenaga medis aktif</p>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">E-Tag &amp; Laporan</dt>
+                            <dd class="mt-1 text-2xl font-semibold text-slate-900 tabular-nums">{{ $livestockCount }} / {{ $healthReportsCount }}</dd>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Ternak / kasus medis</p>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">Sentra Produksi</dt>
+                            <dd class="mt-1 text-2xl font-semibold text-[#04793f] tabular-nums">{{ $centersCount }}</dd>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Di {{ $regionCount }} kab/kota</p>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">Agenda Pameran</dt>
+                            <dd class="mt-1 text-2xl font-semibold text-slate-900 tabular-nums">{{ $exhibitionsCount }}</dd>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Expo &amp; temu bisnis</p>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Right: Real Livestock Photo + Live Commodity Reference Dock -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-2xl overflow-hidden border border-slate-200/90 bg-slate-100 shadow-sm">
+                        <img
+                            src="{{ asset('img/peternakan1.jpeg') }}"
+                            alt="Peternak muda Jawa Timur memeriksa hasil komoditas telur segar"
+                            class="w-full h-[300px] sm:h-[360px] lg:h-[400px] object-cover object-center"
+                        >
+                        <div class="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/15 to-transparent pointer-events-none"></div>
+
+                        <!-- Docked Live Market Snapshot -->
+                        <div class="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200/90 p-4 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#04793f]"></span>
+                                    Cuplikan rujukan harga terkini
+                                </span>
+                                <a href="{{ route('harga-komoditas') }}" class="text-xs font-medium text-[#013a85] hover:underline">
+                                    Semua harga
+                                </a>
+                            </div>
+
+                            @if($heroPrices->isNotEmpty())
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    @foreach($heroPrices as $item)
+                                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-semibold text-slate-900 truncate">{{ $item->commodity?->name ?? 'Komoditas Ternak' }}</p>
+                                                <p class="text-[11px] text-slate-500 truncate">{{ $item->region?->name ?? 'Jawa Timur' }}</p>
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <p class="text-xs font-semibold text-[#013a85] tabular-nums">Rp {{ number_format($item->farmer_price, 0, ',', '.') }}</p>
+                                                <p class="text-[10px] text-slate-500">Peternak</p>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-xs text-slate-600">Pantauan harga produsen dan konsumen diperbarui berkala oleh petugas Dinas Peternakan Jawa Timur.</p>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-indigo-100/90 shadow-[0_2px_12px_rgba(42,20,180,0.03)] flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#767586] block">Dokter Hewan Siaga</span>
-                        <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#2a14b4] tabular-nums">{{ $vetsCount }}</div>
-                        <span class="text-[11px] sm:text-xs text-[#464554] mt-0.5 block">Tenaga Medis Puskeswan</span>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-[#e2e7ff] text-[#2a14b4] flex items-center justify-center shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-indigo-100/90 shadow-[0_2px_12px_rgba(42,20,180,0.03)] flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#767586] block">Populasi E-Tag &amp; Kasus</span>
-                        <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#013a85] tabular-nums">{{ $livestockCount }} / {{ $healthReportsCount }}</div>
-                        <span class="text-[11px] sm:text-xs text-[#464554] mt-0.5 block">Ternak / Laporan Medis</span>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-indigo-100/90 shadow-[0_2px_12px_rgba(42,20,180,0.03)] flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#767586] block">Sentra Produksi</span>
-                        <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">{{ $centersCount }}</div>
-                        <span class="text-[11px] sm:text-xs text-[#464554] mt-0.5 block">Tersebar di {{ $regionCount }} Kab/Kota</span>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-indigo-100/90 shadow-[0_2px_12px_rgba(42,20,180,0.03)] flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#767586] block">Agenda Expo &amp; Pameran</span>
-                        <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-[#131b2e] tabular-nums">{{ $exhibitionsCount }}</div>
-                        <span class="text-[11px] sm:text-xs text-[#464554] mt-0.5 block">Event &amp; Promosi Ternak</span>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </section>
 
-    <!-- 2. MODUL KESEHATAN TERNAK & TELEMEDISIN DOKTER HEWAN -->
-    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-10 sm:py-12 bg-white border-b border-indigo-100/70">
-        <div class="max-w-[1180px] mx-auto space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div class="max-w-2xl">
-                    <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#2a14b4]">KESEHATAN HEWAN &amp; TELEMEDISIN</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-[#131b2e] mt-1">
-                        Konsultasi Dokter Puskeswan, Penugasan Otomatis &amp; Rekam Medis SOAP
+    <!-- 2. RUJUKAN HARGA KOMODITAS (8 COL) + SENTRA PRODUKSI (4 COL) -->
+    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-12 sm:py-16 bg-[#f8fafc] border-b border-slate-200/80">
+        <div class="max-w-[1180px] mx-auto space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <p class="text-xs font-medium text-[#013a85]">Transparansi pasar daerah</p>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                        Rujukan Harga Komoditas &amp; Sentra Jawa Timur
                     </h2>
-                    <p class="text-xs sm:text-sm text-[#464554] mt-1.5 leading-relaxed">
-                        Laporan ternak sakit langsung didistribusikan otomatis ke dokter hewan aktif dengan beban kasus terendah (<em>Least Workload First</em>), lengkap dengan konsultasi jadwal, pengajuan kunjungan kandang, dan dokumen rekam medis digital.
-                    </p>
                 </div>
-                <a href="{{ route('konsultasi') }}" class="text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-800 inline-flex items-center gap-1 shrink-0">
-                    <span>Masuk Layanan Konsultasi</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <a href="{{ route('harga-komoditas') }}"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-[#013a85] hover:text-[#022f6e] transition-colors shrink-0">
+                    <span>Buka tabel harga lengkap</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                @forelse($veterinarians as $vet)
-                    <article class="p-5 bg-[#faf8ff] rounded-2xl border border-indigo-100/90 shadow-2xs flex items-start gap-3.5 hover:border-indigo-300 transition-colors">
-                        <div class="w-11 h-11 rounded-xl bg-linear-to-tr from-[#1e1b4b] to-[#2a14b4] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                            {{ $vet->initials }}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left 8 cols: Price Reference Table -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-medium border-b border-slate-200/80">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-medium">Komoditas</th>
+                                    <th class="px-4 py-3.5 font-medium">Wilayah</th>
+                                    <th class="px-4 py-3.5 font-medium text-right">Harga peternak</th>
+                                    <th class="px-4 py-3.5 font-medium text-right">Harga konsumen</th>
+                                    <th class="px-5 py-3.5 font-medium text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                @forelse($latestPrices as $price)
+                                    @php
+                                        $statusKey = strtolower((string) ($price->status ?? 'stabil'));
+                                        $statusStyle = match (true) {
+                                            str_contains($statusKey, 'naik') => ['dot' => 'bg-rose-600', 'text' => 'text-rose-700'],
+                                            str_contains($statusKey, 'turun') => ['dot' => 'bg-amber-600', 'text' => 'text-amber-700'],
+                                            default => ['dot' => 'bg-[#04793f]', 'text' => 'text-[#04793f]'],
+                                        };
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="px-5 py-3.5">
+                                            <span class="font-semibold text-slate-900 block">{{ $price->commodity?->name ?? 'Komoditas Ternak' }}</span>
+                                            @if($price->recorded_date)
+                                                <span class="text-[11px] text-slate-400 tabular-nums">{{ $price->recorded_date->format('d M Y') }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3.5 text-slate-600">{{ $price->region?->name ?? 'Jawa Timur' }}</td>
+                                        <td class="px-4 py-3.5 text-right font-semibold text-[#013a85] tabular-nums">
+                                            Rp {{ number_format($price->farmer_price, 0, ',', '.') }}
+                                        </td>
+                                        <td class="px-4 py-3.5 text-right font-medium text-slate-900 tabular-nums">
+                                            Rp {{ number_format($price->consumer_price, 0, ',', '.') }}
+                                        </td>
+                                        <td class="px-5 py-3.5 text-right">
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-medium {{ $statusStyle['text'] }}">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $statusStyle['dot'] }}"></span>
+                                                {{ ucfirst(str_replace('_', ' ', $price->status ?? 'stabil')) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-5 py-10 text-center text-sm text-slate-500">
+                                            Belum ada data harga tercatat saat ini.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right 4 cols: Production Centers Panel -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Sentra produksi utama</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Sebaran kawasan ternak unggulan</p>
                         </div>
-                        <div class="min-w-0">
-                            <h3 class="text-sm font-bold text-[#131b2e] truncate">{{ $vet->name }}</h3>
-                            <p class="text-xs text-indigo-700 font-semibold mt-0.5">{{ $vet->specialization ?? 'Dokter Hewan Dinas' }}</p>
-                            <p class="text-[11px] text-[#767586] mt-1">{{ $vet->puskeswan ?? 'Puskeswan Disnak Jatim' }}</p>
-                            <span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                        <span class="text-xs font-medium text-slate-500 tabular-nums">{{ $centersCount }} lokasi</span>
+                    </div>
+
+                    <ul class="divide-y divide-slate-100">
+                        @forelse($productionCenters as $center)
+                            <li class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-slate-900 truncate">{{ $center->name }}</p>
+                                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                                        {{ $center->region?->name ?? 'Jawa Timur' }}
+                                        @if($center->commodity?->name)
+                                            &bull; {{ $center->commodity->name }}
+                                        @endif
+                                    </p>
+                                </div>
+                                @if($center->livestock_population)
+                                    <span class="text-xs font-medium text-[#013a85] tabular-nums shrink-0">
+                                        {{ number_format($center->livestock_population, 0, ',', '.') }}
+                                    </span>
+                                @endif
+                            </li>
+                        @empty
+                            <li class="py-4 text-xs text-slate-500">
+                                Data kawasan sentra produksi tersedia di halaman Harga &amp; Sentra.
+                            </li>
+                        @endforelse
+                    </ul>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <a href="{{ route('harga-komoditas') }}"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-[#013a85] hover:text-[#022f6e] transition-colors">
+                            <span>Jelajahi seluruh sentra produksi</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. KESEHATAN TERNAK & TELEMEDISIN DOKTER HEWAN -->
+    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-12 sm:py-16 bg-white border-b border-slate-200/80">
+        <div class="max-w-[1180px] mx-auto space-y-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="max-w-2xl space-y-1.5">
+                    <p class="text-xs font-medium text-[#013a85]">Kesehatan hewan &amp; telemedisin</p>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                        Konsultasi Dokter Puskeswan, Penugasan Otomatis &amp; Rekam Medis SOAP
+                    </h2>
+                    <p class="text-sm text-slate-600 leading-relaxed pt-1">
+                        Laporan ternak sakit langsung didistribusikan otomatis ke dokter hewan aktif dengan beban kasus terendah, lengkap dengan jadwal konsultasi, kunjungan kandang, dan dokumen rekam medis digital.
+                    </p>
+                </div>
+                <a href="{{ route('konsultasi') }}"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-[#013a85] hover:text-[#022f6e] transition-colors shrink-0">
+                    <span>Masuk layanan konsultasi</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- 3-Step Clinical Response Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 rounded-2xl bg-[#f8fafc] border border-slate-200/90 divide-y md:divide-y-0 md:divide-x divide-slate-200/80">
+                <div class="p-5 flex items-start gap-3.5">
+                    <span class="text-xs font-semibold text-[#013a85] tabular-nums pt-0.5">01</span>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-semibold text-slate-900">Pelaporan gejala &amp; urgensi</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Unggah gejala dan foto kondisi hewan dengan penanda prioritas penanganan.</p>
+                    </div>
+                </div>
+                <div class="p-5 flex items-start gap-3.5">
+                    <span class="text-xs font-semibold text-[#013a85] tabular-nums pt-0.5">02</span>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-semibold text-slate-900">Penugasan dokter otomatis</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Sistem meneruskan laporan ke dokter hewan aktif dengan antrean terendah.</p>
+                    </div>
+                </div>
+                <div class="p-5 flex items-start gap-3.5">
+                    <span class="text-xs font-semibold text-[#04793f] tabular-nums pt-0.5">03</span>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-semibold text-slate-900">Kunjungan &amp; rekam medis digital</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Penjadwalan kunjungan lapangan disertai dokumen riwayat klinis ternak.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Veterinarian Directory -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                @forelse($veterinarians as $vet)
+                    <article class="p-5 bg-white rounded-2xl border border-slate-200/90 hover:border-[#013a85]/35 transition-colors flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-[#eff6fc] border border-[#bfdcfe] text-[#013a85] font-semibold text-sm flex items-center justify-center shrink-0">
+                                {{ $vet->initials }}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-semibold text-slate-900 truncate">{{ $vet->name }}</h3>
+                                <p class="text-xs text-[#013a85] font-medium mt-0.5 truncate">{{ $vet->specialization ?? 'Dokter Hewan Dinas' }}</p>
+                                <p class="text-xs text-slate-500 mt-1 truncate">{{ $vet->puskeswan ?? 'Puskeswan Disnak Jatim' }}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <span class="inline-flex items-center gap-1.5 font-medium text-[#04793f]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#04793f]"></span>
                                 {{ $vet->status_label }}
                             </span>
+                            <a href="{{ route('konsultasi') }}" class="font-medium text-slate-600 hover:text-[#013a85] transition-colors">
+                                Jadwalkan
+                            </a>
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full py-6 text-center text-xs text-[#767586] bg-[#faf8ff] rounded-2xl border border-indigo-100">
-                        Data dokter hewan dinas siap tersedia setelah login ke portal konsultasi.
+                    <div class="col-span-full py-10 text-center text-sm text-slate-500 bg-[#f8fafc] rounded-2xl border border-slate-200/80">
+                        Data dokter hewan dinas tersedia setelah masuk ke portal konsultasi.
                     </div>
                 @endforelse
             </div>
         </div>
     </section>
 
-    <!-- 3. RUJUKAN HARGA PASAR & SENTRA PRODUKSI -->
-    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-10 sm:py-12 bg-[#faf8ff] border-b border-indigo-100/70">
-        <div class="max-w-[1180px] mx-auto space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#2a14b4]">TRANSPARANSI PASAR DAERAH</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-[#131b2e] mt-1">Rujukan Harga Komoditas &amp; Sentra Jawa Timur</h2>
+    <!-- 4. PAMERAN TERNAK & AGENDA KEGIATAN DINAS -->
+    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-12 sm:py-16 bg-[#f8fafc] border-b border-slate-200/80">
+        <div class="max-w-[1180px] mx-auto space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <p class="text-xs font-medium text-[#013a85]">Promosi &amp; temu bisnis</p>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                        Pameran Ternak &amp; Agenda Kegiatan Dinas
+                    </h2>
                 </div>
-                <a href="{{ route('harga-komoditas') }}" class="text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-800 inline-flex items-center gap-1">
-                    <span>Buka Tabel Harga Lengkap</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <a href="{{ route('pameran') }}"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-[#013a85] hover:text-[#022f6e] transition-colors shrink-0">
+                    <span>Buka pameran &amp; kalender</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                 </a>
             </div>
 
-            <div class="bg-white rounded-2xl border border-indigo-100/90 shadow-[0_2px_12px_rgba(42,20,180,0.03)] overflow-x-auto">
-                <table class="w-full text-left text-xs sm:text-sm">
-                    <thead class="bg-[#f2f3ff] text-[#2a14b4] text-[11px] uppercase tracking-wider font-bold border-b border-indigo-100">
-                        <tr>
-                            <th class="px-4 py-3">Komoditas</th>
-                            <th class="px-4 py-3">Wilayah</th>
-                            <th class="px-4 py-3">Harga Peternak</th>
-                            <th class="px-4 py-3">Harga Konsumen</th>
-                            <th class="px-4 py-3">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-indigo-100/70 bg-white">
-                        @forelse($latestPrices as $price)
-                            <tr class="hover:bg-[#faf8ff] transition-colors">
-                                <td class="px-4 py-3 font-semibold text-[#131b2e]">{{ $price->commodity?->name ?? 'Komoditas Ternak' }}</td>
-                                <td class="px-4 py-3 text-[#464554]">{{ $price->region?->name ?? 'Jawa Timur' }}</td>
-                                <td class="px-4 py-3 font-bold text-[#013a85] tabular-nums">Rp {{ number_format($price->farmer_price, 0, ',', '.') }}</td>
-                                <td class="px-4 py-3 font-semibold text-[#131b2e] tabular-nums">Rp {{ number_format($price->consumer_price, 0, ',', '.') }}</td>
-                                <td class="px-4 py-3">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        {{ ucfirst(str_replace('_', ' ', $price->status ?? 'stabil')) }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-4 py-6 text-center text-xs text-[#767586]">Belum ada data harga tercatat.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- 4. PAMERAN & AGENDA KEGIATAN TERPADU -->
-    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-10 sm:py-12 bg-white border-b border-indigo-100/70">
-        <div class="max-w-[1180px] mx-auto space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#2a14b4]">PROMOSI &amp; TEMU BISNIS</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-[#131b2e] mt-1">Pameran Ternak &amp; Agenda Kegiatan Dinas</h2>
-                </div>
-                <a href="{{ route('pameran') }}" class="text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-800 inline-flex items-center gap-1">
-                    <span>Buka Pameran &amp; Kalender</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 @forelse($exhibitions as $exhibition)
-                    <article class="p-5 sm:p-6 bg-[#faf8ff] rounded-2xl border border-indigo-100/90 flex flex-col justify-between gap-4 hover:border-indigo-300 transition-colors">
-                        <div class="space-y-2">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#e2e7ff] text-[#2a14b4] text-[10px] font-bold">
-                                {{ $exhibition->start_date ? $exhibition->start_date->format('d M Y') : 'Terjadwal' }}
-                            </span>
-                            <h3 class="text-base font-bold text-[#131b2e]">{{ $exhibition->title }}</h3>
-                            <p class="text-xs text-[#464554] line-clamp-2 leading-relaxed">{{ $exhibition->description }}</p>
+                    @php
+                        $bannerSrc = $exhibition->banner_image
+                            ? (str_starts_with($exhibition->banner_image, 'http') ? $exhibition->banner_image : asset('storage/' . $exhibition->banner_image))
+                            : asset($exhibitionCovers[$loop->index % count($exhibitionCovers)]);
+                    @endphp
+                    <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-[#013a85]/35 overflow-hidden transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-44 w-full bg-slate-100 overflow-hidden">
+                                <img
+                                    src="{{ $bannerSrc }}"
+                                    alt="{{ $exhibition->title }}"
+                                    class="w-full h-full object-cover"
+                                >
+                                <div class="absolute inset-0 bg-linear-to-t from-slate-950/35 via-transparent to-transparent"></div>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-xs font-semibold tabular-nums shadow-xs">
+                                    {{ $exhibition->start_date ? $exhibition->start_date->format('d M Y') : 'Terjadwal' }}
+                                </span>
+                            </div>
+
+                            <div class="p-5 space-y-2">
+                                <h3 class="text-base font-semibold text-slate-900 leading-snug">{{ $exhibition->title }}</h3>
+                                <p class="text-xs sm:text-[13px] text-slate-600 line-clamp-2 leading-relaxed">
+                                    {{ $exhibition->description }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="pt-3 border-t border-indigo-100/70 flex items-center justify-between text-[11px] text-[#767586]">
-                            <span class="truncate">{{ $exhibition->location }}</span>
-                            <a href="{{ route('pameran') }}" class="font-bold text-indigo-700 hover:underline shrink-0">Detail &rarr;</a>
+
+                        <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                            <span class="inline-flex items-center gap-1.5 text-slate-500 min-w-0">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                                </svg>
+                                <span class="truncate">{{ $exhibition->location }}</span>
+                            </span>
+                            <a href="{{ route('pameran') }}" class="font-medium text-[#013a85] hover:underline shrink-0">
+                                Detail
+                            </a>
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full py-8 text-center text-xs text-[#767586] bg-[#faf8ff] rounded-2xl border border-indigo-100">
+                    <div class="col-span-full py-12 text-center text-sm text-slate-500 bg-white rounded-2xl border border-slate-200/80">
                         Belum ada agenda pameran terjadwal saat ini.
                     </div>
                 @endforelse
@@ -219,5 +390,44 @@
         </div>
     </section>
 
-    <x-public-cta />
+    <!-- 5. EDITORIAL CTA STRIP -->
+    <section class="px-4 sm:px-6 md:px-8 lg:px-12 py-12 sm:py-16 bg-white">
+        <div class="max-w-[1180px] mx-auto">
+            <div class="rounded-2xl bg-[#062656] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-2xl space-y-2.5">
+                    <p class="text-xs font-medium text-emerald-300">Program pembinaan terpadu Dinas Peternakan Jatim</p>
+                    <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em] leading-snug">
+                        Wujudkan peternakan tangguh dan modern di Jawa Timur
+                    </h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Daftarkan kelompok atau unit usaha peternakan Anda untuk mendapatkan akses konsultasi dokter hewan Puskeswan, pantauan harga pasar daerah, dan pendaftaran stand pameran resmi.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    @auth
+                        <a href="{{ route('dashboard') }}"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-[#062656] text-sm font-semibold transition-colors whitespace-nowrap">
+                            <span>Buka Dashboard Sistem</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/25 text-sm font-medium transition-colors whitespace-nowrap">
+                            Masuk ke Portal
+                        </a>
+                        <a href="{{ route('register') }}"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-[#062656] text-sm font-semibold transition-colors whitespace-nowrap">
+                            <span>Daftar Akun Sekarang</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </section>
 @endsection
